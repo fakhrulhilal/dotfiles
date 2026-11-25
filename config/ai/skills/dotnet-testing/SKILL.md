@@ -32,7 +32,7 @@ old project over is covered by `migrate-vstest-to-mtp`.
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="TUnit" Version="1.73.19" />
+    <PackageReference Include="TUnit" Version="1.87.12" />
     <PackageReference Include="AwesomeAssertions" Version="9.6.0" />
     <PackageReference Include="FakeItEasy" Version="9.0.1" />
   </ItemGroup>
@@ -84,7 +84,10 @@ tests/App.Tests/
    - Assertions appear only in the assert section.
 3. **Layered happy flow.** Each layer states only what differs from the layer above:
    - **Assembly:** `Testing.Configure(...)` registers every dependency in its successful state (mocks that succeed,
-     valid options, silent logging). It is the only place with one-time `[Before(Assembly)]` process setup.
+     valid options, logging forwarded to the test output). It is the only place with one-time `[Before(Assembly)]` process setup.
+     It calls the production `Add*` registrations first and registers the boundary mocks after them: an `Add*`
+     method that registers its own real client would otherwise silently replace a mock registered earlier. For the
+     same reason a class `Setup` never repeats an `Add*` call that the assembly flow already makes.
    - **Class:** a `private static IServiceProvider Setup(Action<IServiceCollection>? scenario = null)` builds on
      `Configure` and adds the defaults for this subject.
    - **Test:** passes only the deviation for its scenario. A test never rebuilds the whole graph.
@@ -104,9 +107,30 @@ tests/App.Tests/
    Switching mocking libraries then touches only `Mocks/`.
 7. **Mock only boundaries** (I/O, network, time, external services). Use real implementations for your own logic,
    value objects and validators.
-8. **Assertions** are AwesomeAssertions: `actual.Should().Be(expected)`, chained with `.And` when they describe the
-   same outcome. Await only the async ones (`await act.Should().ThrowAsync<TException>()`). Don't mix in TUnit's
+8. **Assertions** are AwesomeAssertions: `result.Should().Be(expected)`, chained with `.And` when they describe the
+   same outcome. A chain of more than one assertion puts each one on its own line, with `.And` leading the line:
+
+   ```csharp
+   result.Should()
+       .Contain("Server=localhost")
+       .And.Contain("Database=test_db");
+   ```
+ Await only the async ones (`await act.Should().ThrowAsync<TException>()`). Don't mix in TUnit's
    `Assert.That`.
+9. **Fixed names, so the role of every variable is obvious at a glance.**
+   - `SUT` is a per-file alias of the type under test (`using SUT = Sharp.Identity.IServiceIdentity;`), and `sut` is
+     its instance: `var sut = provider.Resolve<SUT>();`. A static subject is called through the alias
+     (`SUT.Parse(request)`). Only a subject that is an extension method or a static lookup goes without the alias.
+   - `request` is the input handed to the subject, `result` is what the act returns, `expected` is the value the
+     assertion compares against, declared in arrange. Never `actual`, `response`, `input` or a type-specific name
+     for these roles.
+   - `provider` is the container, always its own statement. Never chain off `Setup()` or `Configure()`:
+     `var provider = Setup(); var sut = provider.Resolve<SUT>();`, never `var sut = Setup().Resolve<SUT>();`.
+10. **Valid input lives in `Helper`.** Next to `Setup()`, the `file static class Helper` has a
+    `CreateValidRequest()` that returns input passing every rule, with unique data. This is the bare minimum for
+    any subject that takes input. A test changes it in one place (`request.Limit = 0;`,
+    `CreateValidRequest() with { Quantity = 0 }`, or a fluent `.WithCredential(...)` on the returned request), never
+    builds the input from scratch.
 
 ## Testing.cs
 
@@ -249,10 +273,11 @@ public sealed class GivenMailSender {
     public async Task WhenCredentialIsCompleteThenItAuthenticatesBeforeSending() {
         // arrange
         var provider = Setup();
-        var sut = provider.Resolve<IMailSender>();
+        var sut = provider.Resolve<SUT>();
+        var request = CreateValidRequest();
 
         // act
-        await sut.SendAsync(AnyMessage());
+        await sut.SendAsync(request);
 
         // assert
         provider.Resolve<ISmtpClient>().ShouldHaveAuthenticatedAs("sender@domain");
@@ -263,10 +288,11 @@ public sealed class GivenMailSender {
         // arrange
         var provider = Setup(services => services
             .Use(new OutgoingAccount("sender@domain", string.Empty)));
-        var sut = provider.Resolve<IMailSender>();
+        var sut = provider.Resolve<SUT>();
+        var request = CreateValidRequest();
 
         // act
-        await sut.SendAsync(AnyMessage());
+        await sut.SendAsync(request);
 
         // assert
         provider.Resolve<ISmtpClient>().ShouldNotHaveAuthenticated();
@@ -277,10 +303,11 @@ public sealed class GivenMailSender {
         // arrange
         var provider = Setup(services => services
             .Mock<ISmtpClient>(x => x.RejectsConnection()));
-        var sut = provider.Resolve<IMailSender>();
+        var sut = provider.Resolve<SUT>();
+        var request = CreateValidRequest();
 
         // act
-        var result = await sut.SendAsync(AnyMessage());
+        var result = await sut.SendAsync(request);
 
         // assert
         result.Error.Should().Be(MailCodes.ConnectionFailed);
@@ -291,10 +318,10 @@ public sealed class GivenMailSender {
     [Arguments(65536)]
     public void WhenPortIsOutOfRangeThenAccountIsInvalid(int port) {
         // arrange
-        var account = new OutgoingAccount("sender@domain", "secret") { Port = port };
+        var request = ValidAccount() with { Port = port };
 
         // act
-        var result = account.Validate();
+        var result = request.Validate();
 
         // assert
         result.Successful.Should().BeFalse();
@@ -302,10 +329,14 @@ public sealed class GivenMailSender {
 }
 
 file static class Helper {
-    public static IServiceProvider Setup(Action<IServiceCollection>? scenario = null) => Configure(services => {
-        services.Use(new OutgoingAccount("sender@domain", "secret"));
+    public static IServiceProvider Setup(Action<IServiceCollection>? scenario = null) => Testing.Configure(services => {
+        services.Use(ValidAccount());
         scenario?.Invoke(services);
     });
+
+    public static MailMessage CreateValidRequest() => new($"subject-{Guid.NewGuid():n}", "<p>body</p>");
+
+    public static OutgoingAccount ValidAccount() => new("sender@domain", "secret");
 }
 ```
 
@@ -351,8 +382,8 @@ test class in the request's mirrored feature folder, isolated from the other two
 | Request handler | `Given<Request>Handler`  | `provider.Resolve<IMediator>()`         | `AlwaysValid<Request>()`, `ClearTriggers<Event>()` |
 | Event handler   | `Given<EventHandler>`    | `provider.ResolveHandler<SUT, Event>()` | `ClearTriggersExcept<SUT, Event>()`                |
 
-- Alias the types per file (`Request`, `Event`, `SUT`), and build input from a private `ValidRequest()` or
-  `ValidEvent()` that each test changes in one place.
+- Alias the types per file (`Request`, `Event`, `SUT`), and build input from `CreateValidRequest()` or
+  `CreateValidEvent()` in `Helper`, which each test changes in one place.
 - Assert on what crossed a boundary by capturing it (`x.OnSent(emails.Add)`), and on a published event with
   `services.OnTriggered<Event>(...)`.
 

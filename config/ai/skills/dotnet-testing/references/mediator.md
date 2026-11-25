@@ -31,8 +31,8 @@ behaviors) and then mocks every boundary (repositories, current user, clock, ema
 
 - **Aliases.** Each file aliases its types, so tests read the same in every feature and long names don't wrap:
   `using Request = ...CreateOrderCommand;`, `using Event = ...OrderCreated;`, `using SUT = ...SendOrderConfirmation;`.
-- **Valid input first.** The class has a private `ValidRequest()` or `ValidEvent()` that returns input passing every
-  rule, with unique data. A test changes only what its scenario is about (`ValidRequest() with { Quantity = 0 }`).
+- **Valid input first.** `Helper` has a `CreateValidRequest()` or `CreateValidEvent()` that returns input passing every
+  rule, with unique data. A test changes only what its scenario is about (`CreateValidRequest() with { Quantity = 0 }`).
 - **Class `Setup`.** The class `Setup(scenario)` adds the isolation for its part and the defaults for its subject on
   top of `Configure`, then applies the test's scenario last so it wins.
 - **Capture instead of verify.** State helpers take an optional callback (`x.OnSent(emails.Add)`,

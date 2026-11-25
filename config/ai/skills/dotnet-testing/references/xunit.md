@@ -47,13 +47,12 @@ test files only import what is specific to them.
   provider per test still matters because a `[Collection]` or fixture can widen what is shared.
 - **No class-level static setup attribute.** Don't use the constructor or `IDisposable` as hidden setup. The test
   calls `Setup(...)` in arrange, the same as in TUnit.
-- **Don't inject `ITestOutputHelper` unless a test logs through it.** Logging in the happy flow is silent
-  (`services.AddLogging()` with no providers).
+- **Logging is never silenced.** Use the same ZLogger console logging and `{@Value}` formatter as SKILL.md describes.
 
 ## Middleware example
 
-A middleware is resolved from the provider like any subject. `Setup` registers it with a recording `RequestDelegate`
-so a test can tell whether the request went through, and the request gets a scope as its `RequestServices`, the way
+A middleware is resolved from the provider like any subject. `Setup` registers it with `services.MockMiddleware()`
+(see `MiddlewareMocks` in SKILL.md) so a test can tell whether the request went through, and the request gets a scope as its `RequestServices`, the way
 ASP.NET Core does it:
 
 ```csharp
@@ -71,14 +70,14 @@ public sealed class GivenAuthenticationMiddleware {
         // arrange
         var provider = Setup();
         var sut = provider.Resolve<SUT>();
-        var context = provider.RequestWith(credential);
+        var request = provider.CreateValidRequest().WithCredential(credential);
 
         // act
-        await sut.InvokeAsync(context);
+        await sut.InvokeAsync(request);
 
         // assert
-        context.User.Identity!.IsAuthenticated.Should().BeFalse();
-        context.ReachedNextMiddleware().Should().BeFalse();
+        request.User.Identity!.IsAuthenticated.Should().BeFalse();
+        request.ReachedNextMiddleware().Should().BeFalse();
     }
 
     [Fact]
@@ -87,44 +86,42 @@ public sealed class GivenAuthenticationMiddleware {
         var provider = Setup(services => services
             .Mock<ISharpIdentityClient>(x => x.IsUnreachable()));
         var sut = provider.Resolve<SUT>();
-        var context = provider.RequestWith(Credential.Valid);
+        var request = provider.CreateValidRequest();
 
         // act
-        await sut.InvokeAsync(context);
+        await sut.InvokeAsync(request);
 
         // assert
-        context.User.Identity!.IsAuthenticated.Should().BeFalse();
+        request.User.Identity!.IsAuthenticated.Should().BeFalse();
     }
 }
 
 public enum Credential { Missing, Malformed, Valid, Expired }
 
 file static class Helper {
-    private const string NextMiddleware = nameof(NextMiddleware);
-
     public static IServiceProvider Setup(Action<IServiceCollection>? scenario = null) => Testing.Configure(services => {
-        services.AddSingleton<RequestDelegate>(_ => context => {
-            context.Items[NextMiddleware] = true;
-            return Task.CompletedTask;
-        });
+        services.MockMiddleware();
         services.AddTransient<SUT>();
         scenario?.Invoke(services);
     });
 
-    public static HttpContext RequestWith(this IServiceProvider provider, Credential credential) {
-        var context = new DefaultHttpContext {
+    public static HttpContext CreateValidRequest(this IServiceProvider provider) {
+        var request = new DefaultHttpContext {
             RequestServices = provider.CreateScope().ServiceProvider,
             Response = { Body = new MemoryStream() }
         };
-        if (credential != Credential.Missing) context.Request.Headers.Authorization = AuthorizationHeader(credential);
-        return context;
+        return request.WithCredential(Credential.Valid);
+    }
+
+    public static HttpContext WithCredential(this HttpContext request, Credential credential) {
+        request.Request.Headers.Remove("Authorization");
+        if (credential != Credential.Missing) request.Request.Headers.Authorization = AuthorizationHeader(credential);
+        return request;
     }
 
     // per-request services come from the request scope, as UseMiddleware does
-    public static Task InvokeAsync(this SUT sut, HttpContext context) =>
-        sut.InvokeAsync(context, context.RequestServices.Resolve<ISharpAuthenticationService>());
-
-    public static bool ReachedNextMiddleware(this HttpContext context) => context.Items.ContainsKey(NextMiddleware);
+    public static Task InvokeAsync(this SUT sut, HttpContext request) =>
+        sut.InvokeAsync(request, request.RequestServices.Resolve<ISharpAuthenticationService>());
 }
 ```
 
