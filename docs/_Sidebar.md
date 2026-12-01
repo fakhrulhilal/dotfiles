@@ -15,3 +15,4 @@
 - [.NET binary size](dotnet-binary-size-optimization.md)
 - [Tailscale](Connecting-to-Tailscale.md)
 - [Git SSH to the same server](Connecting-to-Git-SSH-to-Same-Server.md)
+- [User schedule jobs](user-schedule-job.md)
