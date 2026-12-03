@@ -1,0 +1,16 @@
+[vars]
+speedtest_asset = '''
+    {%- if os() == "macos" -%} macosx-universal.tgz
+    {%- elif os() == "windows" -%} win64.zip
+    {%- else -%} linux-{{ arch(x64="x86_64", arm64="aarch64") }}.tgz
+    {%- endif -%}
+    '''
+
+[tools]
+"github:LambdaBytes/sping" = "latest" # ping with human readable way
+"github:jonwiggins/urlx" = "latest" # curl re-written to Rust
+"http:speedtest" = {
+    version = "1.2.0",
+    url = "https://install.speedtest.net/app/cli/ookla-speedtest-{{ version }}-{{ vars.speedtest_asset }}",
+} # Ookla speed test CLI
+"go:github.com/programmersd21/flow/cmd/flow@latest" = "latest" # network monitor
