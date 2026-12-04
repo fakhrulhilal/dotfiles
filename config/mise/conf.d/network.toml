@@ -13,4 +13,4 @@ speedtest_asset = '''
     version = "1.2.0",
     url = "https://install.speedtest.net/app/cli/ookla-speedtest-{{ version }}-{{ vars.speedtest_asset }}",
 } # Ookla speed test CLI
-"go:github.com/programmersd21/flow/cmd/flow@latest" = "latest" # network monitor
+"go:github.com/programmersd21/flow/cmd/flow" = "latest" # network monitor
