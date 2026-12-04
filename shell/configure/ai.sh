@@ -16,6 +16,8 @@ link_folder() {
   ln -s "$source" "$target"
 }
 
+mkdir -p "$HOME/.claude" "$HOME/.agents"
+relink "$DOT_HOME/config/ai/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
 link_folder "$skills_dir" "$HOME/.claude/skills"
 link_folder "$skills_dir" "$HOME/.agents/skills"
 link_folder "$skills_dir" "$DOT_HOME/.agents/skills"

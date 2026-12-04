@@ -230,6 +230,9 @@ xerj def addUserTenantDb --prefix my_product --lang php --kind method
 
 # across a product, def prints paths without the repository: the index name tells it
 xerj def addUserTenantDb --prefix my_product --json | jq -r '.hits.hits[]._index'    # → my_product-coreservice-docs
+
+# see what is being indexed
+pgrep -lf "xerj autoindex" | sed -E 's/.*--prefix ([^ ]+).*/\1/'
 ```
 
 `xerj search` is keyword only. Search by meaning with a hybrid query (BM25 + neural, RRF) on the `body` field of the
