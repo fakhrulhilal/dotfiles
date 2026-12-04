@@ -171,9 +171,60 @@ services:
       DB_TRUST_SERVER_CERTIFICATE: true
     restart: no
 
+  # code and docs search for AI agents, see docs/Building-Knowledge-Using-Xerj.md
+  db-xerj:
+    build:
+      dockerfile_inline: |
+        FROM alpine:3.22
+        ARG TARGETARCH
+        ARG XERJ_VERSION=1.0.0-rc.105
+        ARG XERJ_SHA256_AMD64=52917124e506d9d25eaa0d8386c094f18a599fdd29a17b8c7c0bb2dd9ba21144
+        ARG XERJ_SHA256_ARM64=691f1bab98cf35ecca1ccc658cec81ffc195e6bb7c363c92c38c11d0bea6c027
+        RUN set -eu; \
+          case "$$TARGETARCH" in \
+            amd64) arch=x86_64; sha="$$XERJ_SHA256_AMD64" ;; \
+            arm64) arch=aarch64; sha="$$XERJ_SHA256_ARM64" ;; \
+            *) echo "unsupported architecture: $$TARGETARCH" >&2; exit 1 ;; \
+          esac; \
+          name="xerj-$$XERJ_VERSION-$$arch-unknown-linux-musl"; \
+          wget -qO /tmp/xerj.tar.gz "https://github.com/xerj-org/xerj/releases/download/v$$XERJ_VERSION/$$name.tar.gz"; \
+          echo "$$sha  /tmp/xerj.tar.gz" | sha256sum -c -; \
+          tar -xzf /tmp/xerj.tar.gz -C /tmp; \
+          install -m 0755 "/tmp/$$name/xerj" /usr/local/bin/xerj; \
+          rm -rf /tmp/xerj.tar.gz "/tmp/$$name"; \
+          adduser -D xerj; \
+          mkdir -p /data /home/xerj/.cache/huggingface; \
+          chown -R xerj:xerj /data /home/xerj/.cache
+        USER xerj
+        ENV XERJ_DISABLE_FEEDBACK=true XERJ_ALLOW_INSECURE_NETWORK_BIND=true
+        ENTRYPOINT [ "xerj" ]
+        CMD [ "--insecure", "--embed-mode", "neural", "--data-dir", "/data", "--bind", "0.0.0.0" ]
+    image: iroel/dev/xerj:1.0.0-rc.105
+    container_name: db.xerj
+    labels:
+      - dev.orbstack.domains=xerj.db.${DOMAIN}
+      - dev.orbstack.http-port=9200
+      - dev.orbstack.icon=https://xerj.org/brandbook/xerj-mark.svg
+    restart: unless-stopped
+    profiles: [ db, search ]
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - xerj_data:/data
+      # the neural model (~90 MB) is downloaded once; xerj ignores HF_HOME and always uses ~/.cache/huggingface
+      - xerj-model_data:/home/xerj/.cache/huggingface
+    healthcheck:
+      test: [ "CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:9200/_cluster/health" ]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+
 volumes:
   mssql_data:
   postgres_data:
   mongo_data:
   cosmos_data:
   cosmos-key_data:
+  xerj_data:
+  xerj-model_data:

@@ -1,6 +1,6 @@
 ---
 name: task-specification
-description: "Write or rewrite a task / feature specification (a per-service breakdown, the overview of a cross-service change, or a 'how this service works' doc) in the house What → How → When → Where → Why format. Every service method, message topic, HTTP route, database table and cache key is labelled; frontend calls are tied to their gateway route; new contracts are highlighted; data contracts go in tables; there are no code pointers and the task list is short. Research is grounded in the code on the main/master branch (graphify first when a graph exists). Use whenever the user asks to write, break down, spec, document or restructure a change or service behaviour as a spec, task breakdown, 4W1H doc, or 'in the usual format', even if they don't name the format."
+description: "Write or rewrite a task / feature specification (a per-service breakdown, the overview of a cross-service change, or a 'how this service works' doc) in the house What → How → When → Where → Why format. Every service method, message topic, HTTP route, database table and cache key is labelled; frontend calls are tied to their gateway route; new contracts are highlighted; data contracts go in tables; there are no code pointers and the task list is short. Research is grounded in the code on the main/master branch (xerj first). Use whenever the user asks to write, break down, spec, document or restructure a change or service behaviour as a spec, task breakdown, 4W1H doc, or 'in the usual format', even if they don't name the format."
 ---
 
 # Task specification
@@ -21,12 +21,11 @@ stale.
 1. **Read the main branch.** Research `main` (or `master`) in every repo unless the user names another branch. Never
    switch the user's working tree to read it: use `git show main:<path>`, `git grep <pattern> main`, or a worktree.
    When the user names a branch, use that one and say so in the doc.
-2. **Use graphify when the repo has a graph.** If `<repo>/graphify-out/graph.json` exists, load the `graphify` skill
-   and query the graph first (`graphify query "<question>"`, `graphify path "A" "B"`, `graphify explain "X"`). The
-   graph tells you which handler, consumer, service method or entity matters. Then read only those files to confirm
-   the details (signatures, conditions, field names). If no graph exists, search directly; don't build a graph unless
-   the user asks. A graph reflects the branch it was built from, so check that it matches the branch you are
-   documenting.
+2. **Search with xerj first.** The xerj node indexes `main`/`master` of every repository (prefix `<product>-<repo>`,
+   e.g. `my_product-identityservice`; prefix `my_product` for all of them). Use `xerj_hybrid_search` or `xerj_search` to find
+   which handler, consumer, service method or entity matters, and `xerj_def` / `xerj_references` to follow it across
+   services. Then read only those files to confirm the details (signatures, conditions, field names). The index holds
+   `main` only: when documenting another branch, read that branch directly.
 3. **Verify cross-service facts at both ends:**
    - **Service methods:** the method exists on the serving side, and its response model has the shape you describe.
    - **Message topics:** the producer builds the topic name you write (any prefix included), and the consumer

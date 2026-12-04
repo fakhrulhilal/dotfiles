@@ -42,6 +42,7 @@ Each certificate comes as `.crt`, `.key`, `.pem` (with the issuer chain) and `.p
 |----------------------|-----------------------------------|-------------------------------------|-------------------|
 | `db`, `sql`          | MSSQL, Postgres                   | `mssql.db`, `postgres.db`           | 1433, 5432        |
 | `db`, `nosql`        | Mongo, Cosmos emulator            | `mongo.db`, `cosmos.db`             | 27017, 8083, 1234 |
+| `db`, `search`       | xerj (code search for AI agents)  | `xerj.db`                           | -                 |
 | `storage`, `blob`    | Azurite (blob)                    | `azurite.storage`                   | 10000             |
 | `storage`, `s3`      | RustFS                            | `s3.storage`, `rustfs.storage`      | 9000, 9001        |
 | `cache`              | Redis, Valkey, Valkey Admin       | `redis.cache`, `console.cache`, ... | -                 |

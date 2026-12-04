@@ -3,6 +3,10 @@
 [vars]
 ngrok_channel_id = "bNyj1mQVY4c"
 
+[env]
+XERJ_URL = "http://xerj.db.dev.local"
+XERJ_DISABLE_FEEDBACK = true
+
 [tools]
 gh = "2"
 "git-cliff" = "latest" # git changelog generator
@@ -84,3 +88,4 @@ redis = "8"
         rm -rf "$src"
         '''
 }
+"github:xerj-org/xerj" = "latest" # index search for folder, ES compatible, AI supported
