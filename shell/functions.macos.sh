@@ -38,6 +38,7 @@ set_apple_config_dictionary() {
 }
 
 flush_dns() {
+    sudo dscacheutil -flushcache
     sudo killall -HUP mDNSResponder
     echo 'mDNS cache flushed'
 }
