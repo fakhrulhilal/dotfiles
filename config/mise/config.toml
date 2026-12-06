@@ -136,4 +136,4 @@ usage = '''
 arg "<source>"
 arg "<target>"
 '''
-run = '. "$DOT_HOME/shell/functions.sh" && relink "$usage_source" "$usage_target"'
+run = '. "$DOT_HOME/shell/functions.std.sh" && relink "$usage_source" "$usage_target"'
