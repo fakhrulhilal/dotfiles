@@ -1,0 +1,18 @@
+#compdef lazygit
+
+_arguments \
+    '(- *)'{-h,--help}'[show help]' \
+    '(- *)'{-v,--version}'[print the current version]' \
+    '(-p --path)'{-p,--path}'[path of git repo]:repository:_files -/' \
+    '(-f --filter)'{-f,--filter}'[path to filter on in git log]:path:_files' \
+    '(-d --debug)'{-d,--debug}'[run in debug mode with logging]' \
+    '(- *)'{-l,--logs}'[tail lazygit logs]' \
+    '--profile[start the profiler on http port 6060]' \
+    '(- *)'{-c,--config}'[print the default config]' \
+    '(- *)'{-cd,--print-config-dir}'[print the config directory]' \
+    '(-ucd --use-config-dir)'{-ucd,--use-config-dir}'[override the config directory]:directory:_files -/' \
+    '(-ucf --use-config-file)'{-ucf,--use-config-file}'[comma separated config files]:config file:_files' \
+    '(-w --work-tree)'{-w,--work-tree}'[git work tree]:directory:_files -/' \
+    '(-g --git-dir)'{-g,--git-dir}'[git directory]:directory:_files -/' \
+    '(-sm --screen-mode)'{-sm,--screen-mode}'[initial screen mode]:mode:(normal half full)' \
+    '1:panel:(status branch log stash)'
