@@ -2,6 +2,11 @@ if [ "$(uname -s)" != "Linux" ] || [ ! -f /etc/os-release ]; then
    return
 fi
 
+if ! command -v mise &>/dev/null; then
+  echo "Installing Rex server"
+  curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
+fi
+
 . /etc/os-release
 case "$ID" in
     ubuntu|pop)

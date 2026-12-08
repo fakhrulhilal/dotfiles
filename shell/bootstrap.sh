@@ -35,3 +35,4 @@ source "$DOT_HOME/shell/configure/macos.sh"
 source "$DOT_HOME/shell/configure/linux.sh"
 
 source "$DOT_HOME/shell/install/mac_apps.sh"
+source "$DOT_HOME/shell/configure/rex.sh"

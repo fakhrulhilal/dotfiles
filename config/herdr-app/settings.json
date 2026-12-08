@@ -7,6 +7,13 @@
   "minimum_contrast": 1,
   "font": "CaskaydiaCove NFM",
   "font_size": 13,
+  "layouts": {
+    "main": {
+      "helpers": "show"
+    }
+  },
+  "font_weight": 400,
+  "telemetry": false,
   "colors": {
     "background": "#000000",
     "canvas": "#000000",

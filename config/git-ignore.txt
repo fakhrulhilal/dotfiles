@@ -4,6 +4,7 @@
 # AI
 .agents
 **/skills/synced
+**/skills/.trash
 **/graphify-out
 
 # Local configuration
