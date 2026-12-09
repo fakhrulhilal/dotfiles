@@ -38,3 +38,18 @@ relink() {
 }
 
 alias uuid='uuidgen | tr "[:upper:]" "[:lower:]"'
+
+## Usage: fn_help <function>
+##
+## Print the "##" comment block written right above <function> in $DOT_HOME/shell/*.sh.
+fn_help() {
+    awk -v fn="$1" '
+        /^##( |$)/ { doc = doc substr($0, 4) "\n"; next }
+        $0 ~ "^" fn "\\(\\)" { printf "%s", doc; found = 1; exit }
+        { doc = "" }
+        END { exit !found }
+    ' "$DOT_HOME"/shell/*.sh && return 0
+
+    echo "No help for $1" >&2
+    return 1
+}
