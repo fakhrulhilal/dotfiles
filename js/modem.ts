@@ -148,7 +148,7 @@ async function showWan(wanName: string, format: OutputFormat, options: ModemOpti
     await session.login(options.user, options.password);
     try {
         const wans = await session.getWans();
-        const wan = wans.find((item) => item.name.toLowerCase() === wanName.toLowerCase());
+        const wan = wans.find((item) => item.name.toLowerCase().includes(wanName.toLowerCase()));
         if (!wan) {
             console.error(`WAN '${wanName}' not found. Available: ${wans.map((item) => item.name).join(", ")}`);
             return 1;
@@ -256,7 +256,7 @@ const program = new Command()
 
 program.command("wan")
     .description("Show IP address, gateway and DNS servers of a WAN connection")
-    .argument("[name]", "WAN name as shown in WAN Information.", process.env.MODEM_WAN ?? "2_INTERNET_R_VID_200")
+    .argument("[name]", "WAN name as shown in WAN Information.", process.env.MODEM_WAN ?? "INTERNET_R_VID")
     .addOption(new Option("-f, --format <format>", "Output format.").choices(OutputFormats).default("plain"))
     .action((name, { format }) => run(() => showWan(name, format, connectionOptions())));
 
