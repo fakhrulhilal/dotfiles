@@ -26,7 +26,7 @@ fnox = {
         fi
         '''
 } # secret manager
-age = "1.3" # encryption tool
+age = "latest" # encryption tool
 
 # shell essentials
 fzf = {

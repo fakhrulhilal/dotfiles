@@ -68,7 +68,9 @@ My personal shell experience
 > ### TLDR
 > 
 > Configure on fresh MacOS: `zsh shell/bootstrap.sh`<br />
-> Configure on fresh linux: `bash shell/bootstrap.sh`
+> Configure on fresh linux: `bash shell/bootstrap.sh`<br />
+> Minimal install: `DOT_MINIMAL=1 bash shell/bootstrap.sh`<br />
+> Select some favour CLI: `DOT_MISE_TIERS="lang network shell" bash shell/bootstrap.sh`
 
 To skip install Mac GUI apps, export variable `SKIP_INSTALL_MAC_APPS` (regardless the value).
 
@@ -108,7 +110,7 @@ To skip install Mac GUI apps, export variable `SKIP_INSTALL_MAC_APPS` (regardles
    Run this command on old machine:
    ```sh
    for profile in $(fnox profiles --complete); do
-        fnox --profile $profile reencrypt --provider age --force
+        fnox --profile $profile reencrypt --provider age --no-defaults --force
    done
    fnox doctor
    fnox check --all

@@ -9,7 +9,7 @@ fi
 
 if [ ! -f "$HOME/.ssh/id_rsa" ]; then
     echo "🔐 Generating SSH key pair using RSA encryption"
-    ssh-keygen -t rsa -b 4096 -f "$HOME/.ssh/id_rsa"
+    ssh-keygen -t rsa-sha2-512 -b 4096 -f "$HOME/.ssh/id_rsa"
 fi
 
 if [ ! -f "$HOME/.ssh/id_ed25519" ]; then

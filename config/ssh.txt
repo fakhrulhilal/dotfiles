@@ -6,6 +6,8 @@ IdentityFile "~/.ssh/id_ed25519"
 
 Host *
     SetEnv TERM=xterm-256color
+    # macOS /etc/ssh/crypto.conf puts classical ecdh-sha2-nistp256 first; prefer post-quantum hybrids
+    KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512
 
 #Host actual.host.name alias.host.name 1.2.3.4
 #	Hostname actual.host.name
@@ -15,8 +17,8 @@ Host *
 
 Host ssh.dev.azure.com *.visualstudio.com
     Hostname ssh.dev.azure.com
-    HostkeyAlgorithms +ssh-rsa
-    #MACs +hmac-sha2-512,+hmac-sha2-256
+    HostkeyAlgorithms +rsa-sha2-512
+    MACs +hmac-sha2-512
     KexAlgorithms +diffie-hellman-group-exchange-sha256
     # Azure DevOps currently only supports RSA algorithm
     IdentityFile "~/.ssh/id_rsa"
