@@ -2,6 +2,7 @@
 -- App settings (theme, font, layout) live in settings.lua.
 
 require("keybindings")
+require("settings")
 
 -- Private additions kept outside this repo (machine-specific hosts, extra keys); loaded last so they win.
 local home = os.getenv("HOME") or os.getenv("USERPROFILE")

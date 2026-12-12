@@ -1,18 +1,18 @@
 # Guard: macOS only
 if [ -n "$SKIP_INSTALL_MAC_APPS" ]; then
     echo "⏭️  Skipping DMG installs as requested"
-    exit 0
+    return
 fi
 
 if [[ "$(uname)" != "Darwin" ]]; then
   echo "⏭️  Not macOS, skipping DMG installs"
-  exit 0
+  return
 fi
 
 APP_LIST="$DOT_HOME/mac_app.txt"
 if [ ! -f "$APP_LIST" ]; then
   echo "❌ app.txt not found at $APP_LIST"
-  exit 1
+  return
 fi
 
 mkdir -p ~/Applications
