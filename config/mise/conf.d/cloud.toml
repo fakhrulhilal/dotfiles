@@ -4,6 +4,9 @@
 # gcloud prefers python3.14..3.12 from PATH (e.g. Homebrew's) over python3, so point it at mise's python
 CLOUDSDK_PYTHON = "python3"
 
+[shell_alias]
+ts = 'tailscale --socket="${TS_DIR:-/tmp/tailscale}/ts.sock"' # the userspace tailscaled started by ts_connect
+
 [tools]
 "pipx:azure-cli" = { version = "latest", depends = "uv" }
 "github:Elpulgo/azdo" = "latest" # Azure DevOps client
@@ -16,8 +19,38 @@ CLOUDSDK_PYTHON = "python3"
     bin_path = "google-cloud-sdk/bin",
     depends = "python" # gcloud needs python 3.10 to 3.15
 }
-"go:tailscale.com/cmd/tailscale" = { version = "latest", depends = "go" } # Tailscale without installation
-"go:tailscale.com/cmd/tailscaled" = { version = "latest", depends = "go" }
+"tailscale" = {
+    os = ["linux"],
+    version = "latest",
+    postinstall = '''
+        if [ -d "$HOME/.local/share/zsh/completion" ]; then
+            tailscale completion zsh > "$HOME/.local/share/zsh/completion/_tailscale"
+        fi
+        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
+            tailscale completion bash > "$HOME/.local/share/bash-completion/completions/tailscale"
+        fi
+        '''
+} # Official pre-built Tailscale CLI for linux
+"http:tailscale" = {
+    os = ["macos"],
+    version = "latest",
+    version_list_url = "https://formulae.brew.sh/api/formula/tailscale.json",
+    version_json_path = ".versions.stable",
+    url = '''{{ exec(cache_key="tailscale-bottle", cache_duration="1d", command="curl -fs --max-time 5 https://formulae.brew.sh/api/formula/tailscale.json | jq -r '[.bottle.stable.files | to_entries[] | select(.key | startswith(\"arm64_\") and (endswith(\"_linux\") | not))][0].value.url'") }}''',
+    headers = { Authorization = "Bearer QQ==" }, # ghcr.io anonymous token, as brew sends
+    checksum_url = "https://formulae.brew.sh/api/formula/tailscale.json",
+    checksum_expr = '"sha256:" + filter(values(fromJSON(body).bottle.stable.files), { #.url == url })[0].sha256',
+    format = "tar.gz",
+    bin_path = "tailscale/{{ version }}/bin",
+    postinstall = '''
+        if [ -d "$HOME/.local/share/zsh/completion" ]; then
+            tailscale completion zsh > "$HOME/.local/share/zsh/completion/_tailscale"
+        fi
+        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
+            tailscale completion bash > "$HOME/.local/share/bash-completion/completions/tailscale"
+        fi
+        '''
+} # Tailscale CLI for MacOS only, using Homebrew repository
 "npm:neon" = {
     version = "latest",
     depends = ["node", "bun"],

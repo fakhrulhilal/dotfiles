@@ -6,6 +6,9 @@ mkdir -p "$rex_config_dir"
 relink "$DOT_HOME/config/rex/init.lua" "$rex_config_dir/init.lua"
 relink "$DOT_HOME/config/rex/keybindings.lua" "$rex_config_dir/keybindings.lua"
 relink "$DOT_HOME/config/rex/settings.lua" "$rex_config_dir/settings.lua"
+if [ -f "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" ]; then
+    relink "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" "$HOME/.local/bin/"
+fi
 
 if ! command -v rex >/dev/null 2>&1; then
   return
