@@ -47,6 +47,51 @@ download_file() {
   echo "$output"
 }
 
+## Usage: ytdl <url>... [yt-dlp options]
+##
+## Download YouTube videos as mp4 in the highest resolution, with the original English subtitles embedded
+## so QuickTime shows them. Saved to $YTDL_DIR (default ~/Downloads). Extra options go to yt-dlp, e.g.
+## --proxy socks5h://127.0.0.1:1080.
+ytdl() {
+  case "$1" in
+    ''|-h|--help) fn_help ytdl; return 0 ;;
+  esac
+
+  yt-dlp -S "res,vcodec:h264,acodec:aac,ext:mp4:m4a" --merge-output-format mp4 \
+    --write-auto-subs --sub-langs "en-orig,en" --embed-subs --ignore-errors --force-overwrites \
+    -P "${YTDL_DIR:-$HOME/Downloads}" "$@"
+}
+
+## Usage: burn_subs <video.mp4>...
+##
+## Draw the first embedded subtitle track onto the picture, for players without subtitle support such as
+## iPhone Photos. Writes <video>.hardsub.mp4 next to each input.
+burn_subs() {
+  case "$1" in
+    ''|-h|--help) fn_help burn_subs; return 0 ;;
+  esac
+
+  local encoder="libx264" video tmp
+  [ "$(uname)" = "Darwin" ] && encoder="h264_videotoolbox"
+
+  for video in "$@"; do
+    if [ ! -f "$video" ]; then
+      echo "Not a file: $video" >&2
+      return 1
+    fi
+
+    # the subtitles filter can't take paths with quotes, colons or brackets, so feed it a plain link
+    tmp=$(mktemp -d)
+    ln -s "$(cd "$(dirname "$video")" && pwd)/$(basename "$video")" "$tmp/in.mp4"
+    ffmpeg -hide_banner -loglevel warning -stats -y -i "$tmp/in.mp4" -vf "subtitles=$tmp/in.mp4:si=0" \
+      -map 0:v:0 -map "0:a:0?" -c:v "$encoder" -b:v 8M -c:a copy -sn -movflags +faststart \
+      "${video%.*}.hardsub.mp4"
+    local rc=$?
+    rm -rf "$tmp"
+    [ "$rc" -eq 0 ] || return "$rc"
+  done
+}
+
 url_decode() {
   local encoded="${1//+/ }"
   printf '%b' "$(echo "$encoded" | sed 's/%\([0-9A-Fa-f][0-9A-Fa-f]\)/\\x\1/g')"
