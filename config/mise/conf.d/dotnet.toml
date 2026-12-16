@@ -15,7 +15,7 @@
 aspire = "latest"
 "dotnet:apache.avro.tools" = "1.12.1"
 "dotnet:csharprepl" = "latest"
-"dotnet:dotnet-ef" = "8"
+"dotnet:dotnet-ef" = "11"
 "dotnet:yuniql.cli" = "latest"
 "dotnet:dotnet-reportgenerator-globaltool" = "latest"
 "dotnet:Reverb.Notebooks" = "0.2.0-dev.2"

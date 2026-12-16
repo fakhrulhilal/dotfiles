@@ -88,7 +88,7 @@ services:
     ports:
       - "9200:9200"
       - "9300:9300"
-    profiles: [ otlp, elastic ]
+    profiles: [ otlp, elastic, db ]
     restart: unless-stopped
     user: "${UID:-1000}:${GID:-1000}"
     volumes:
@@ -106,7 +106,11 @@ services:
       http.cors.allow-headers: X-Requested-With,Content-Type,Content-Length,Authorization
       http.cors.allow-origin: '"*"'
     secrets:
-      - app_password # bind-mounted: ES requires the host file to be mode 600 (compose ignores secret mode)
+      # ES rejects a password file readable by others: owned by its non-root user, mode 600
+      - source: app_password
+        uid: "${UID:-1000}"
+        gid: "${GID:-1000}"
+        mode: 0600
     healthcheck:
       test: [ "CMD-SHELL", "curl -s -u \"$$ELASTIC_USERNAME:$$(cat /run/secrets/app_password)\" http://localhost:9200/_cluster/health | grep -q '\"timed_out\":false'" ]
       interval: 15s
@@ -232,6 +236,56 @@ services:
       ADMIN_PASSWORD: ${APP_PASSWORD}
       TOKEN_FILE: /secrets/ingest.token
 
+  otlp-phoenix:
+    image: arizephoenix/phoenix:latest
+    container_name: otlp.phoenix
+    labels:
+      dev.orbstack.domains: phoenix.otlp.${DOMAIN}
+      dev.orbstack.http-port: 6006
+      dev.orbstack.icon: https://arize.com/favicon.ico
+    restart: unless-stopped
+    profiles: [ otlp ]
+    depends_on:
+      db-postgres-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [ "CMD", "/usr/bin/python3.13", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:6006/healthz')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    environment:
+      PHOENIX_SQL_DATABASE_URL: postgresql://phoenix:phoenix@db-postgres:5432/phoenix
+      PHOENIX_ENABLE_AUTH: false
+      PHOENIX_TELEMETRY_ENABLED: false
+
+  otlp-openobserve:
+    image: openobserve/openobserve:latest
+    container_name: otlp.openobserve
+    labels:
+      dev.orbstack.domains: openobserve.otlp.${DOMAIN}
+      dev.orbstack.http-port: 5080
+      dev.orbstack.icon: https://openobserve.ai/favicon.ico
+    restart: unless-stopped
+    profiles: [ otlp ]
+    depends_on:
+      tool-tiny-hc:
+        condition: service_completed_successfully
+    volumes:
+      - openobserve_data:/data
+      - tiny-hc_bin:/hc:ro
+    healthcheck:
+      test: [ "CMD", "/hc/tiny-hc", "--expect-response", "ok", "http://127.0.0.1:5080/healthz" ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    environment:
+      ZO_DATA_DIR: /data
+      ZO_ROOT_USER_EMAIL: ${APP_USERNAME}@${DOMAIN}
+      ZO_ROOT_USER_PASSWORD: ${APP_PASSWORD}
+      ZO_TELEMETRY: false
+
   otlp-collector:
     image: otel/opentelemetry-collector-contrib:latest
     container_name: otlp.collector
@@ -247,6 +301,10 @@ services:
         condition: service_healthy
       otlp-rootprint-init:
         condition: service_completed_successfully
+      otlp-phoenix:
+        condition: service_healthy
+      otlp-openobserve:
+        condition: service_healthy
       tool-tiny-hc:
         condition: service_completed_successfully
     command: ["--config=/app/config.yaml"]
@@ -261,6 +319,9 @@ services:
       timeout: 3s
       retries: 5
       start_period: 10s
+    environment:
+      OPENOBSERVE_USER: ${APP_USERNAME}@${DOMAIN}
+      OPENOBSERVE_PASSWORD: ${APP_PASSWORD}
     ports:
       - "4317:4317"   # OTLP gRPC receiver
       - "4318:4318"   # OTLP HTTP receiver
@@ -279,3 +340,4 @@ volumes:
   elastic-kibana_data:
   quickwit_data:
   rootprint_secrets:
+  openobserve_data:

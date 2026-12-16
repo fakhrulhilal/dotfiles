@@ -44,9 +44,11 @@ volumes:
   tiny-hc_bin:
   certificate:
 
+# copied into each container from APP_PASSWORD in .env (mode 0444 unless a service sets uid/gid/mode), so it is never
+# a file in the repo
 secrets:
   app_password:
-    file: ./secrets/app_password.txt
+    environment: APP_PASSWORD
 
 networks:
   default:

@@ -20,6 +20,12 @@ extensions:
   bearertokenauth/rootprint:
     filename: /rootprint/ingest.token
 
+  # root user of OpenObserve, passed in by compose
+  basicauth/openobserve:
+    client_auth:
+      username: ${env:OPENOBSERVE_USER}
+      password: ${env:OPENOBSERVE_PASSWORD}
+
   # probed by the collector's own healthcheck (tiny-hc)
   health_check:
     endpoint: 0.0.0.0:13133
@@ -48,8 +54,22 @@ exporters:
     auth:
       authenticator: bearertokenauth/rootprint
 
+  # traces only
+  otlp/phoenix:
+    endpoint: otlp.phoenix:4317
+    tls:
+      insecure: true
+
+  # signal paths (/v1/traces, /v1/metrics, /v1/logs) are appended to the organization endpoint
+  otlphttp/openobserve:
+    endpoint: http://otlp.openobserve:5080/api/default
+    headers:
+      stream-name: default
+    auth:
+      authenticator: basicauth/openobserve
+
 service:
-  extensions: [ bearertokenauth/rootprint, health_check ]
+  extensions: [ bearertokenauth/rootprint, basicauth/openobserve, health_check ]
   pipelines:
     traces:
       receivers: [otlp]
@@ -59,6 +79,8 @@ service:
         - otlp/grafana
         - otlp/aspire
         - otlphttp/rootprint
+        - otlp/phoenix
+        - otlphttp/openobserve
 
     metrics:
       receivers: [otlp]
@@ -66,6 +88,7 @@ service:
       exporters:
         - otlp/grafana
         - otlp/aspire
+        - otlphttp/openobserve
 
     logs:
       receivers: [otlp]
@@ -75,3 +98,4 @@ service:
         - otlp/grafana
         - otlp/aspire
         - otlphttp/rootprint
+        - otlphttp/openobserve
