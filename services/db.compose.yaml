@@ -1,6 +1,6 @@
 services:
   db-mssql:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+    image: mcr.microsoft.com/mssql/server:2025-latest
     platform: linux/amd64
     container_name: db.mssql
     labels:
@@ -26,7 +26,8 @@ services:
       TZ: ${TZ}
 
   db-mssql-init:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    platform: linux/amd64
     container_name: db.mssql.init
     depends_on:
       db-mssql:
