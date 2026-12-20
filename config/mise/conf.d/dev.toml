@@ -8,7 +8,17 @@ XERJ_URL = "http://xerj.db.dev.local"
 XERJ_DISABLE_FEEDBACK = true
 
 [tools]
-gh = "2"
+gh = {
+    version = "2",
+    postinstall = '''
+        if [ -d "$HOME/.local/share/zsh/completion" ]; then
+            gh completion -s zsh > "$HOME/.local/share/zsh/completion/_gh"
+        fi
+        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
+            gh completion -s bash > "$HOME/.local/share/bash-completion/completions/gh"
+        fi
+        '''
+}
 "git-cliff" = "latest" # git changelog generator
 "github:nektos/act" = "latest" # Github actions simulator
 "github:cube2222/octosql" = "latest" # explore csv, yaml, json using SQL query or event DB

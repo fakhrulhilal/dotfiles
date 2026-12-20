@@ -1,7 +1,17 @@
 # AI coding agents and their tooling.
 
 [tools]
-opencode = "latest"
+opencode = {
+    version = "latest",
+    postinstall = '''
+        if [ -d "$HOME/.local/share/zsh/completion" ]; then
+            opencode --completions zsh > "$HOME/.local/share/zsh/completion/_opencode"
+        fi
+        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
+            opencode --completions bash > "$HOME/.local/share/bash-completion/completions/opencode"
+        fi
+        '''
+}
 "copilot" = "latest"
 claude = {
     version = "latest",

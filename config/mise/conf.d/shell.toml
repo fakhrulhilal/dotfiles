@@ -6,7 +6,17 @@ mdcat = "mdd"
 
 [tools]
 powershell = "latest"
-ripgrep = "latest" # grep alternative
+ripgrep = {
+    version = "latest",
+    postinstall = '''
+        if [ -d "$HOME/.local/share/zsh/completion" ]; then
+            rg --generate complete-zsh > "$HOME/.local/share/zsh/completion/_rg"
+        fi
+        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
+            rg --generate complete-bash > "$HOME/.local/share/bash-completion/completions/rg"
+        fi
+        '''
+} # grep alternative
 jless = "latest" # another JSON viewer with nested tree
 "github:qu8n/mddog" = {
     version = "latest",
@@ -18,7 +28,17 @@ jless = "latest" # another JSON viewer with nested tree
         '''
 } # markdown viewer
 "difftastic" = "latest" # similar to delta, a diff with treesitter support
-fd = "latest" # find alternative
+fd = {
+    version = "latest",
+    postinstall = '''
+        if [ -d "$HOME/.local/share/zsh/completion" ]; then
+            fd --gen-completions zsh > "$HOME/.local/share/zsh/completion/_fd"
+        fi
+        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
+            fd --gen-completions bash > "$HOME/.local/share/bash-completion/completions/fd"
+        fi
+        '''
+} # find alternative
 "github:sachaos/viddy" = { version = "latest" } # watch alternative
 "github:brevity1swos/rgx" = {
     version = "latest",

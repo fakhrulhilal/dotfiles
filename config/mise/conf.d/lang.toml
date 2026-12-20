@@ -32,5 +32,17 @@ deno = {
         '''
 }
 python = { version = "3.14", postinstall = "pip install --force-reinstall pipx" }
-uv = "latest" # Python package and project manager
+uv = {
+    version = "latest",
+    postinstall = '''
+        if [ -d "$HOME/.local/share/zsh/completion" ]; then
+            uv generate-shell-completion zsh > "$HOME/.local/share/zsh/completion/_uv"
+            uvx --generate-shell-completion zsh > "$HOME/.local/share/zsh/completion/_uvx"
+        fi
+        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
+            uv generate-shell-completion bash > "$HOME/.local/share/bash-completion/completions/uv"
+            uvx --generate-shell-completion bash > "$HOME/.local/share/bash-completion/completions/uvx"
+        fi
+        '''
+} # Python package and project manager
 zig = "latest"

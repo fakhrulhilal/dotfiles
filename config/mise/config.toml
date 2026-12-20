@@ -111,9 +111,6 @@ bun = {
         '''
 }
 
-[settings]
-experimental = true
-
 [bootstrap.macos.trackpad]
 tap_to_click = true
 three_finger_drag = true
