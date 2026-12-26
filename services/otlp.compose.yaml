@@ -301,10 +301,10 @@ services:
         condition: service_healthy
       otlp-rootprint-init:
         condition: service_completed_successfully
-      otlp-phoenix:
-        condition: service_healthy
-      otlp-openobserve:
-        condition: service_healthy
+      #otlp-phoenix:
+      #  condition: service_healthy
+      #otlp-openobserve:
+      #  condition: service_healthy
       tool-tiny-hc:
         condition: service_completed_successfully
     command: ["--config=/app/config.yaml"]

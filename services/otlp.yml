@@ -79,8 +79,8 @@ service:
         - otlp/grafana
         - otlp/aspire
         - otlphttp/rootprint
-        - otlp/phoenix
-        - otlphttp/openobserve
+        #- otlp/phoenix
+        #- otlphttp/openobserve
 
     metrics:
       receivers: [otlp]
@@ -88,7 +88,7 @@ service:
       exporters:
         - otlp/grafana
         - otlp/aspire
-        - otlphttp/openobserve
+        #- otlphttp/openobserve
 
     logs:
       receivers: [otlp]
@@ -98,4 +98,4 @@ service:
         - otlp/grafana
         - otlp/aspire
         - otlphttp/rootprint
-        - otlphttp/openobserve
+        #- otlphttp/openobserve
