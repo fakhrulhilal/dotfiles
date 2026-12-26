@@ -6,3 +6,4 @@ git:
 gui:
   nerdFontsVersion: "3"
   commitGraphStyle: "classic"
+  separateStagedAndUnstagedFiles: false
