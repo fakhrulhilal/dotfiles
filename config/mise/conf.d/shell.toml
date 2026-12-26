@@ -8,16 +8,12 @@ mdcat = "mdd"
 powershell = "latest"
 ripgrep = {
     version = "latest",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            rg --generate complete-zsh > "$HOME/.local/share/zsh/completion/_rg"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            rg --generate complete-bash > "$HOME/.local/share/bash-completion/completions/rg"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" rg 'rg --generate complete-{shell}'''',
 } # grep alternative
-jless = "latest" # another JSON viewer with nested tree
+jless = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" jless --from-help''',
+} # another JSON viewer with nested tree
 "github:qu8n/mddog" = {
     version = "latest",
     postinstall = '''
@@ -27,33 +23,34 @@ jless = "latest" # another JSON viewer with nested tree
         sh "$DOT_HOME/shell/configure/ai.claude.sh" mddog qu8n/mddog
         '''
 } # markdown viewer
-"difftastic" = "latest" # similar to delta, a diff with treesitter support
+difftastic = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" difft --from-help''',
+} # similar to delta, a diff with treesitter support
 fd = {
     version = "latest",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            fd --gen-completions zsh > "$HOME/.local/share/zsh/completion/_fd"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            fd --gen-completions bash > "$HOME/.local/share/bash-completion/completions/fd"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" fd 'fd --gen-completions {shell}'''',
 } # find alternative
-"github:sachaos/viddy" = { version = "latest" } # watch alternative
+"github:sachaos/viddy" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" viddy --from-help''',
+} # watch alternative
 "github:brevity1swos/rgx" = {
     version = "latest",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            rgx --completions zsh > "$HOME/.local/share/zsh/completion/_rgx"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            rgx --completions bash > "$HOME/.local/share/bash-completion/completions/rgx"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" rgx 'rgx --completions {shell}'''',
 } # regex helper
-"github:mrkatebzadeh/darya" = { version = "latest" } # disk usage analysis
-"github:YS-L/csvlens" = "latest"
-"github:ouch-org/ouch" = "latest" # alternative to tar, compression toolkit
+"github:mrkatebzadeh/darya" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" darya --from-help''',
+} # disk usage analysis
+"github:YS-L/csvlens" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" csvlens --from-help''',
+}
+"github:ouch-org/ouch" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" ouch 'cat "$MISE_TOOL_INSTALL_PATH"/completions/{file}'''',
+} # alternative to tar, compression toolkit
 "github:facebook/zstd" = {
     os = ["macos", "linux"],
     version = "latest",

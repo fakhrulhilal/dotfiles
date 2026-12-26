@@ -6,110 +6,67 @@
 # mise essentials
 usage = {
     version = "latest",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            usage --completions zsh > "$HOME/.local/share/zsh/completion/_usage"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            usage --completions bash > "$HOME/.local/share/bash-completion/completions/usage"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" usage 'usage --completions {shell}'''',
 }
 fnox = {
     version = "latest",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            fnox completion zsh > "$HOME/.local/share/zsh/completion/_fnox"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            fnox completion bash > "$HOME/.local/share/bash-completion/completions/fnox"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" fnox 'fnox completion {shell}'''',
 } # secret manager
-age = "latest" # encryption tool
+age = {
+    version = "latest",
+    postinstall = '''
+        sh "$DOT_HOME/shell/configure/completion.sh" age --from-help
+        sh "$DOT_HOME/shell/configure/completion.sh" age-keygen --from-help
+        ''',
+} # encryption tool
 
 # shell essentials
 fzf = {
     version = "latest",
     postinstall = '''
         if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            fzf --zsh > "$HOME/.local/share/zsh/completion/_fzf"
+            fzf --zsh > "$HOME/.local/share/zsh/completion/_fzf" || true
         fi
         if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            fzf --bash > "$HOME/.local/share/bash-completion/completions/fzf"
+            fzf --bash > "$HOME/.local/share/bash-completion/completions/fzf" || true
         fi
         '''
 }
 "bat" = {
     version = "latest",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            bat --completion zsh > "$HOME/.local/share/zsh/completion/_bat"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            bat --completion bash > "$HOME/.local/share/bash-completion/completions/bat"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" bat 'bat --completion {shell}'''',
 } # cat alternative
 lsd = {
     version = "latest",
     postinstall = '''
-        src="$(echo "$MISE_TOOL_INSTALL_PATH"/lsd-*/autocomplete)" # bundled in the release archive
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            cp "$src/_lsd" "$HOME/.local/share/zsh/completion/_lsd"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            cp "$src/lsd.bash-completion" "$HOME/.local/share/bash-completion/completions/lsd"
-        fi
+        sh "$DOT_HOME/shell/configure/completion.sh" --shell zsh lsd 'cat "$MISE_TOOL_INSTALL_PATH"/lsd-*/autocomplete/_lsd'
+        sh "$DOT_HOME/shell/configure/completion.sh" --shell bash lsd 'cat "$MISE_TOOL_INSTALL_PATH"/lsd-*/autocomplete/lsd.bash-completion'
         '''
 } # ls alternative
 yq = {
     version = "latest",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            yq completion zsh > "$HOME/.local/share/zsh/completion/_yq"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            yq completion bash > "$HOME/.local/share/bash-completion/completions/yq"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" yq 'yq completion {shell}'''',
 } # jq with yaml support
 neovim = "latest"
 lazygit = {
     version = "latest",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            lazygit completion zsh > "$HOME/.local/share/zsh/completion/_lazygit"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            lazygit completion bash > "$HOME/.local/share/bash-completion/completions/lazygit"
-        fi
-        '''
+    # its own `lazygit completion` is buggy
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" lazygit --from-help''',
 } # GIT client
 "delta" = {
     version = "latest",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            delta --generate-completion zsh > "$HOME/.local/share/zsh/completion/_delta"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            delta --generate-completion bash > "$HOME/.local/share/bash-completion/completions/delta"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" delta 'delta --generate-completion {shell}'''',
 } # diff viewer, git's pager (config/git.txt)
 
 # stack (the .NET SDK comes from dotnetup, see shell/install/dotnet.sh)
 bun = {
     version = "latest",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            SHELL=/bin/zsh bun completions > "$HOME/.local/share/zsh/completion/_bun"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            SHELL=/bin/bash bun completions > "$HOME/.local/share/bash-completion/completions/bun"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" bun 'bun completions'''',
 }
+
+[hooks]
+# completions that had to wait for usage or bun
+postinstall = 'sh "$DOT_HOME/shell/configure/completion.sh" --queued || true'
 
 [bootstrap.macos.trackpad]
 tap_to_click = true

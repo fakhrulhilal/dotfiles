@@ -8,8 +8,15 @@ CLOUDSDK_PYTHON = "python3"
 ts = 'tailscale --socket="${TS_DIR:-/tmp/tailscale}/ts.sock"' # the userspace tailscaled started by ts_connect
 
 [tools]
-"pipx:azure-cli" = { version = "latest", depends = "uv" }
-"github:Elpulgo/azdo" = "latest" # Azure DevOps client
+"pipx:azure-cli" = {
+    version = "latest",
+    depends = ["uv", "python"],
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" az 'register-python-argcomplete --shell {shell} az'''',
+}
+"github:Elpulgo/azdo" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" azdo --from-help''',
+} # Azure DevOps client
 "http:gcloud" = {
     os = ["macos", "linux"],
     version = "latest",
@@ -17,19 +24,18 @@ ts = 'tailscale --socket="${TS_DIR:-/tmp/tailscale}/ts.sock"' # the userspace ta
     version_list_url = "https://dl.google.com/dl/cloudsdk/channels/rapid/components-2.json",
     version_regex = '"version": "(\d+(?:\.\d+)+)"',
     bin_path = "google-cloud-sdk/bin",
-    depends = "python" # gcloud needs python 3.10 to 3.15
+    depends = "python", # gcloud needs python 3.10 to 3.15
+    postinstall = '''
+        for command in gcloud gsutil bq; do
+            sh "$DOT_HOME/shell/configure/completion.sh" "$command" \
+                'cat "$MISE_TOOL_INSTALL_PATH/google-cloud-sdk/completion.{shell}.inc"'
+        done
+        ''',
 }
 "tailscale" = {
     os = ["linux"],
     version = "latest",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            tailscale completion zsh > "$HOME/.local/share/zsh/completion/_tailscale"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            tailscale completion bash > "$HOME/.local/share/bash-completion/completions/tailscale"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" tailscale 'tailscale completion {shell}'''',
 } # Official pre-built Tailscale CLI for linux
 "http:tailscale" = {
     os = ["macos"],
@@ -42,37 +48,16 @@ ts = 'tailscale --socket="${TS_DIR:-/tmp/tailscale}/ts.sock"' # the userspace ta
     checksum_expr = '"sha256:" + filter(values(fromJSON(body).bottle.stable.files), { #.url == url })[0].sha256',
     format = "tar.gz",
     bin_path = "tailscale/{{ version }}/bin",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            tailscale completion zsh > "$HOME/.local/share/zsh/completion/_tailscale"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            tailscale completion bash > "$HOME/.local/share/bash-completion/completions/tailscale"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" tailscale 'tailscale completion {shell}'''',
 } # Tailscale CLI for MacOS only, using Homebrew repository
 "npm:neon" = {
     version = "latest",
-    depends = ["node", "bun"],
     postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            neon completion > "$HOME/.local/share/zsh/completion/_neon"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            neon completion > "$HOME/.local/share/bash-completion/completions/neon"
-        fi
+        sh "$DOT_HOME/shell/configure/completion.sh" neon 'neon completion' # picks the shell from $SHELL
         neon plugins --global -y
         '''
 } # Neon CLI; `neon plugins` adds its agent skills + MCP
 "npm:resend-cli" = {
-    depends = ["node", "bun"],
     version = "latest",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            resend completion zsh > "$HOME/.local/share/zsh/completion/_resend"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            resend completion bash > "$HOME/.local/share/bash-completion/completions/resend"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" resend 'resend completion {shell}'''',
 } # secret manager

@@ -140,8 +140,17 @@ These apply to every .NET project, including the tools in `csharp/`. For work un
   - `lang` is a hard dependency: it is always linked unless `DOT_MINIMAL` is set, so other tiers may build with its
     toolchains.
   - mise merges all files into one install and orders it by `depends`, so file order doesn't matter. Give every
-    `cargo:` tool `depends = ["rust", "cargo-binstall"]`, every `go:` tool `depends = "go"`, every `npm:` tool
-    `depends = "node"`, and any tool whose build or `postinstall` runs another mise tool a `depends` on it.
+    `cargo:` tool `depends = ["rust", "cargo-binstall"]`, every `go:` tool `depends = "go"`, and any tool whose build or
+    `postinstall` runs another mise tool a `depends` on it. `npm:` tools get no `depends`: mise installs them with its
+    embedded aube, and already orders `node` first.
+  - Give every CLI tool zsh and bash completion through `shell/configure/completion.sh` in its `postinstall`:
+    - `completion.sh helm 'helm completion {shell}'` when the tool can print it (or `cat` a bundled `{file}`).
+    - `completion.sh dotgit --from-help 2` when it can't. `js/help-to-usage.ts` turns `--help` into a
+      [usage](https://usage.jdx.dev) spec. A depth above 1 also runs `<subcommand> --help`, so only use it when no
+      subcommand ignores `--help` and runs for real.
+    - Completion is optional: it must never fail or hold up an install, so never add `usage` or `bun` to `depends` for
+      it. The helper always exits 0 and queues `--from-help` jobs until both exist; the `[hooks]` `postinstall` in
+      `config.toml` finishes them.
 ## C# file-based apps (`csharp/`)
 
 These are .NET 10 single-file apps with no `.csproj`. Project settings live in `#:` directives, and `#:include` needs SDK

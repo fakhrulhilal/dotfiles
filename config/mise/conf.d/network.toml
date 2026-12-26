@@ -7,11 +7,25 @@ speedtest_asset = '''
     '''
 
 [tools]
-"github:LambdaBytes/sping" = "latest" # ping with human readable way
-"github:jonwiggins/urlx" = "latest" # curl re-written to Rust
+"github:LambdaBytes/sping" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" sping --from-help''',
+} # ping with human readable way
+"github:jonwiggins/urlx" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" urlx --from-help''',
+} # curl re-written to Rust
 "http:speedtest" = {
     version = "1.2.0",
     url = "https://install.speedtest.net/app/cli/ookla-speedtest-{{ version }}-{{ vars.speedtest_asset }}",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" speedtest --from-help''',
 } # Ookla speed test CLI
-"go:github.com/programmersd21/flow/cmd/flow" = "latest" # network monitor
-"github:go-gost/gost" = "3" # socat alternative, TCP port forwarder
+"go:github.com/programmersd21/flow/cmd/flow" = {
+    version = "latest",
+    depends = "go",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" flow --from-help''',
+} # network monitor
+"github:go-gost/gost" = {
+    version = "3",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" gost --from-help''',
+} # socat alternative, TCP port forwarder

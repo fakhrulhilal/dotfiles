@@ -1,11 +1,12 @@
 # Language toolchains. A hard dependency of the other tiers: shell/install/mise.sh links this tier whenever
-# DOT_MINIMAL is unset. Their cargo:, go:, npm: and pipx: tools name their toolchain in `depends`.
-
-[settings]
-npm.package_manager = "bun"
+# DOT_MINIMAL is unset. Their cargo:, go: and pipx: tools name their toolchain in `depends`; npm: tools need none, mise
+# installs them with its embedded aube.
 
 [settings.cargo]
 binstall = true
+# also take the prebuilt binaries cargo-quickinstall builds for crates whose authors publish none; without this
+# mise passes --disable-strategies quick-install to cargo-binstall and compiles those crates from source
+binstall_quickinstall = true
 
 [settings.pipx]
 uvx = true # install pipx: tools through uv
@@ -15,34 +16,46 @@ rust = {
     version = "latest",
     postinstall = '''
         rustup target add wasm32-unknown-unknown
+        sh "$DOT_HOME/shell/configure/completion.sh" rustup 'rustup completions {shell}'
+        sh "$DOT_HOME/shell/configure/completion.sh" cargo 'rustup completions {shell} cargo'
         '''
 }
-cargo-binstall = "latest"
-go = "latest"
-node = "lts"
+cargo-binstall = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" cargo-binstall 'cargo-binstall --completions {shell}'''',
+}
+go = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" go --from-help 3''',
+}
+node = {
+    version = "lts",
+    postinstall = '''
+        sh "$DOT_HOME/shell/configure/completion.sh" --shell zsh node --from-help
+        sh "$DOT_HOME/shell/configure/completion.sh" --shell bash node 'node --completion-bash'
+        sh "$DOT_HOME/shell/configure/completion.sh" --shell bash npm 'npm completion' # zsh ships its own
+        ''',
+}
 deno = {
     version = "latest",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            deno completions zsh > "$HOME/.local/share/zsh/completion/_deno"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            deno completions bash > "$HOME/.local/share/bash-completion/completions/deno"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" deno 'deno completions {shell}'''',
 }
-python = { version = "3.14", postinstall = "pip install --force-reinstall pipx" }
+python = {
+    version = "3.14",
+    postinstall = '''
+        pip install --force-reinstall pipx
+        sh "$DOT_HOME/shell/configure/completion.sh" pip 'pip completion --{shell}'
+        sh "$DOT_HOME/shell/configure/completion.sh" pipx 'register-python-argcomplete --shell {shell} pipx'
+        ''',
+}
 uv = {
     version = "latest",
     postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            uv generate-shell-completion zsh > "$HOME/.local/share/zsh/completion/_uv"
-            uvx --generate-shell-completion zsh > "$HOME/.local/share/zsh/completion/_uvx"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            uv generate-shell-completion bash > "$HOME/.local/share/bash-completion/completions/uv"
-            uvx --generate-shell-completion bash > "$HOME/.local/share/bash-completion/completions/uvx"
-        fi
+        sh "$DOT_HOME/shell/configure/completion.sh" uv 'uv generate-shell-completion {shell}'
+        sh "$DOT_HOME/shell/configure/completion.sh" uvx 'uvx --generate-shell-completion {shell}'
         '''
 } # Python package and project manager
-zig = "latest"
+zig = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" zig --from-help''',
+}

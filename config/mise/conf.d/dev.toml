@@ -10,30 +10,71 @@ XERJ_DISABLE_FEEDBACK = true
 [tools]
 gh = {
     version = "2",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            gh completion -s zsh > "$HOME/.local/share/zsh/completion/_gh"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            gh completion -s bash > "$HOME/.local/share/bash-completion/completions/gh"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" gh 'gh completion -s {shell}'''',
 }
-"git-cliff" = "latest" # git changelog generator
-"github:nektos/act" = "latest" # Github actions simulator
-"github:cube2222/octosql" = "latest" # explore csv, yaml, json using SQL query or event DB
-"github:maif/yozefu" = "latest" # Kafka client
-redis = "8"
+git-cliff = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" git-cliff 'cat "$MISE_TOOL_INSTALL_PATH"/git-cliff-*/completions/{file}'''',
+} # git changelog generator
+"github:nektos/act" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" act 'act completion {shell}'''',
+} # Github actions simulator
+"github:cube2222/octosql" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" octosql 'octosql completion {shell}'''',
+} # explore csv, yaml, json using SQL query or event DB
+"github:maif/yozefu" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" yozf --from-help 2''',
+} # Kafka client
+helm = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" helm 'helm completion {shell}'''',
+}
+"github:kdash-rs/kdash" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" kdash --from-help''',
+}
+redis = {
+    version = "8",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" redis-cli --from-help''',
+}
 "http:ngrok" = {
     version = "3",
-    url = 'https://bin.ngrok.com/c/{{ vars.ngrok_channel_id }}/ngrok-v{{ version }}-stable-{{ os(macos="darwin") }}-{{ arch(x64="amd64", x32="386") }}.{{ os(macos="zip", windows="zip", linux="tgz") }}'
+    url = 'https://bin.ngrok.com/c/{{ vars.ngrok_channel_id }}/ngrok-v{{ version }}-stable-{{ os(macos="darwin") }}-{{ arch(x64="amd64", x32="386") }}.{{ os(macos="zip", windows="zip", linux="tgz") }}',
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" ngrok 'ngrok completion {shell}'''',
 }
-"npm:@playwright/cli" = { version = "latest", depends = ["node", "bun"] }
-"cargo:topcoat-cli" = { version = "latest", depends = ["rust", "cargo-binstall"] }
-"github:DioxusLabs/dioxus" = "latest"
-"github:trunk-rs/trunk" = "latest"
-"github:microsoft/go-sqlcmd" = "latest" # Modernized SQL Server client (sqlcmd Go version)
-"github:duckdb/duckdb" = "latest"
+"npm:@playwright/cli" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" playwright-cli --from-help 2''',
+}
+"cargo:topcoat-cli" = {
+    version = "latest",
+    depends = ["rust", "cargo-binstall"],
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" topcoat --from-help 3''',
+}
+"github:DioxusLabs/dioxus" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" dx 'dx completions {shell}'''',
+}
+"github:trunk-rs/trunk" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" trunk 'trunk completions {shell}'''',
+}
+"github:tablecli/tablecli" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" tablecli --from-help''',
+} # all in one TUI DB client
+"github:microsoft/go-sqlcmd" = {
+    version = "latest",
+    # its own `sqlcmd completion` never offers anything
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" sqlcmd --from-help 3''',
+} # Modernized SQL Server client (sqlcmd Go version)
+"github:duckdb/duckdb" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" duckdb --from-help''',
+}
 # PostgreSQL client (psql, pg_dump, libpq) built from the official source, ported from Homebrew's postgresql@17.
 # macOS takes the libraries from Homebrew; Linux needs libssl-dev, libreadline-dev, liblz4-dev, libzstd-dev, pkg-config.
 "http:postgresql" = {
@@ -71,8 +112,14 @@ redis = "8"
         rm -rf "$src"
         '''
 }
-"github:pgplex/pgschema" = "latest"
-"github:hatoo/oha" = "latest" # alternative for ark, web benchmark tool
+"github:pgplex/pgschema" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" pgschema --from-help 2''',
+}
+"github:hatoo/oha" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" oha 'oha --completions {shell}'''',
+} # alternative for ark, web benchmark tool
 # wrk (web benchmark tool with Lua scripting) publishes no binaries, so it is built from the release source.
 # macOS links Homebrew's luajit and openssl@3; Linux builds the bundled LuaJIT and OpenSSL
 # (needs make, gcc, perl, unzip).
@@ -96,6 +143,14 @@ redis = "8"
         mkdir -p "$MISE_TOOL_INSTALL_PATH/bin"
         mv "$src/wrk" "$MISE_TOOL_INSTALL_PATH/bin/"
         rm -rf "$src"
+        sh "$DOT_HOME/shell/configure/completion.sh" wrk --from-help
         '''
 }
-"github:xerj-org/xerj" = "latest" # index search for folder, ES compatible, AI supported
+"github:xerj-org/xerj" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" xerj --from-help''',
+} # index search for folder, ES compatible, AI supported
+"trivy" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" trivy 'trivy completion {shell}'''',
+} # security scanner

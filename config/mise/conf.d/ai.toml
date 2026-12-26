@@ -3,32 +3,27 @@
 [tools]
 opencode = {
     version = "latest",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            opencode --completions zsh > "$HOME/.local/share/zsh/completion/_opencode"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            opencode --completions bash > "$HOME/.local/share/bash-completion/completions/opencode"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" opencode 'opencode --completions {shell}'''',
 }
-"copilot" = "latest"
+copilot = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" copilot 'copilot completion {shell}'''',
+}
 claude = {
     version = "latest",
     minimum_release_age = "0d",
-    postinstall = 'sh "$DOT_HOME/shell/configure/ai.claude.sh"', # plugins of tools installed before claude
+    postinstall = '''
+        sh "$DOT_HOME/shell/configure/ai.claude.sh" # plugins of tools installed before claude
+        sh "$DOT_HOME/shell/configure/completion.sh" claude --from-help 3
+        ''',
 }
-antigravity-cli = "latest"
+antigravity-cli = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" agy --from-help''',
+}
 herdr = {
     version = "latest",
-    postinstall = '''
-        if [ -d "$HOME/.local/share/zsh/completion" ]; then
-            herdr completion zsh > "$HOME/.local/share/zsh/completion/_herdr"
-        fi
-        if [ -d "$HOME/.local/share/bash-completion/completions" ]; then
-            herdr completion bash > "$HOME/.local/share/bash-completion/completions/herdr"
-        fi
-        '''
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" herdr 'herdr completion {shell}'''',
 }
 "github:max-sixty/worktrunk" = {
     version = "latest",

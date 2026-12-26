@@ -1,3 +1,6 @@
 [tools]
-yt-dlp = "latest"
+yt-dlp = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" yt-dlp --from-help''',
+}
 ffmpeg = "latest"

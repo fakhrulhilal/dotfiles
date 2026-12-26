@@ -12,15 +12,42 @@
 #dotgit  = "github:fakhrulhilal/dotfiles[version_prefix=dothook-v]"
 
 [tools]
-aspire = "latest"
-"dotnet:apache.avro.tools" = "1.12.1"
-"dotnet:csharprepl" = "latest"
-"dotnet:dotnet-ef" = "11"
-"dotnet:yuniql.cli" = "latest"
+aspire = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" aspire 'aspire completions script {shell}'''',
+}
+"dotnet:apache.avro.tools" = {
+    version = "1.12.1",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" avrogen --from-help''',
+}
+"dotnet:csharprepl" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" csharprepl --from-help''',
+}
+"dotnet:dotnet-ef" = {
+    version = "11",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" dotnet-ef --from-help 3''',
+}
+"dotnet:yuniql.cli" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" yuniql --from-help 2''',
+}
 "dotnet:dotnet-reportgenerator-globaltool" = "latest"
-"dotnet:Reverb.Notebooks" = "0.2.0-dev.2"
+"dotnet:Reverb.Notebooks" = {
+    version = "0.2.0-dev.2",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" reverb --from-help''',
+}
 
-"csharp:ClockifyCli" = "latest" # dotclock#
-"csharp:KafkaCli" = "latest" # dotkafka#
+"csharp:ClockifyCli" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" dotclock --from-help 2''',
+} # dotclock#
+"csharp:KafkaCli" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" dotkafka --from-help 2''',
+} # dotkafka#
 "csharp:WebhookCli" = "latest" # dothook
-"csharp:RepositoryCli" = "latest" # dotgit
+"csharp:RepositoryCli" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" dotgit --from-help 2''',
+} # dotgit

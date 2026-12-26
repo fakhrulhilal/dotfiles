@@ -8,7 +8,7 @@ fi
 #   DOT_MINIMAL=1             no tiers (small servers)
 #   DOT_MISE_TIERS="shell ai" only these tiers, plus lang
 #   neither                   every tier
-# lang is a hard dependency outside minimal: the other tiers build cargo:, go:, npm: and pipx: tools with it.
+# lang is a hard dependency outside minimal: the other tiers build cargo:, go: and pipx: tools with it.
 mise_dir="$HOME/.config/mise"
 mkdir -p "$mise_dir/conf.d"
 relink "$DOT_HOME/config/mise/config.toml" "$mise_dir/config.toml"

@@ -32,7 +32,7 @@ EOF
         # libicu carries its version in the package name (libicu74 on 24.04, libicu78 on 26.04), so pick the newest
         icu=$(apt-cache search --names-only '^libicu[0-9]+$' | cut -d' ' -f1 | sort -V | tail -n 1)
         sudo apt install -y \
-            build-essential clang \
+            build-essential clang bash-completion \
             libc6 libgcc-s1 libstdc++6 zlib1g zlib1g-dev libgssapi-krb5-2 \
             "$icu" libssl3t64 tzdata \
             unzip zstd \
@@ -47,7 +47,7 @@ EOF
         sudo apt-get update
         icu=$(apt-cache search --names-only '^libicu[0-9]+$' | cut -d' ' -f1 | sort -V | tail -n 1)
         sudo apt-get install -y \
-            build-essential clang zlib1g-dev \
+            build-essential clang zlib1g-dev bash-completion \
             ca-certificates libssl3t64 \
             libc6 libgcc-s1 zlib1g libstdc++6 libgssapi-krb5-2 \
             "$icu" tzdata
@@ -55,14 +55,14 @@ EOF
         ;;
     fedora)
         sudo dnf install -y \
-            clang zlib-devel \
+            clang zlib-devel bash-completion \
             glibc libgcc libstdc++ krb5-libs zlib \
             ca-certificates openssl-libs \
             libicu tzdata
         ;;
     rocky|centos|rhel)
         sudo dnf install -y \
-            clang zlib-devel \
+            clang zlib-devel bash-completion \
             glibc libgcc libstdc++ zlib krb5-libs \
             ca-certificates openssl-libs \
             libicu tzdata
