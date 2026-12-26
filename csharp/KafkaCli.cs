@@ -24,6 +24,7 @@ using Spectre.Console;
 using static Dotfiles.Helpers.KafkaHelper;
 using static Helper;
 using CC = System.ConsoleColor;
+using Markup = Spectre.Console.Markup;
 using Result = Dotfiles.Models.Result<Dotfiles.Helpers.KafkaError>;
 
 ConsoleApp.Create().Run(args);
@@ -164,7 +165,7 @@ sealed class Commands {
                 table.Rows.Clear();
                 var results = await Task.WhenAll(producingTasks);
                 foreach (var result in results)
-                    table.AddRow(result.Partition.ToString(), result.Offset.ToString(), result.Payload);
+                    table.AddRow(result.Partition.ToString(), result.Offset.ToString(), Markup.Escape(result.Payload));
                 ctx.Refresh();
                 await Task.Delay(200);
                 producingTasks.Clear();
