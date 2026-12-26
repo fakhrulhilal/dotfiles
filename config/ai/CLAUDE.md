@@ -16,3 +16,7 @@
 
 # Git commits
 - Commit messages summarize the change from a business perspective at a glance; no need to go deep into technical details.
+
+# Reference docs
+- When I name or attach a doc (`@path.md`, a link, "see X.md"), every statement in it is a requirement for the change: "prefer", "should", "use" and examples included. Apply each one to every place it fits, not only where the doc's example shows it. Deviate only if something actually blocks it, and say what blocks it.
+- Before reporting done, go through the doc point by point and show a table: each point, where it is applied (file or commit), or why it was not applied. No table means not done.
