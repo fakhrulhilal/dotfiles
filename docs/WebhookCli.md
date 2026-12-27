@@ -59,6 +59,22 @@ docker --context my_server compose --profile prod up -d --wait
 The database schema is created and migrated at startup by a background service, so an empty SQLite file or an empty
 PostgreSQL database is enough.
 
+## Exporting PostgreSQL data to SQLite
+
+`csharp/WebhookDataExport.cs` copies `requests` and `configs` while preserving their IDs, timestamps, JSON values and
+nullable configuration fields. Provide the PostgreSQL connection with `DATABASE_URL` and the SQLite path or connection
+string with `SQLITE_DATABASE_URL`, or pass either value with `--source` and `--target`:
+
+```shell
+cd csharp
+export DATABASE_URL='postgresql://user:password@localhost/webhook'
+dotnet run WebhookDataExport.cs -- --target ./webhook.db
+```
+
+The SQLite target must either have both WebhookCli tables or neither. If neither exists, the script creates the current
+SQLite schema; it does not migrate partially existing schemas. Both tables must be empty before import. The whole import
+is transactional, so a failed export leaves no partial records in SQLite.
+
 ```shell
 # SQLite
 export DB__Type=Sqlite
