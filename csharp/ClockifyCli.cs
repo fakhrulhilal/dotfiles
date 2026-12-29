@@ -1,7 +1,7 @@
 #!/usr/bin/env -S dotnet --
 
 #:property AssemblyName=dotclock
-#:property Version=0.1.1
+#:property Version=0.2.0
 #:property PackageId=FM.Dotclock
 #:property Description="Clockify from the command line: bulk-add time entries and view timesheets."
 #:property PackageTags=dotnet-tool;cli;clockify;timesheet;time-tracking
@@ -11,13 +11,13 @@
 #:property MetricsSupport=false
 #:property HttpActivityPropagationSupport=false
 
+#:include ./helpers/CliHelper.cs
 #:include ./helpers/HttpHelper.cs
 #:include ./helpers/ClockHelper.cs
 #:include ./models/clockify/*.cs
 #:include ./models/Duration.cs
 #:include ./models/Result.cs
 
-#:package ConsoleAppFramework@5.7.13
 #:package NetEscapades.EnumGenerators@1.0.0-beta21*
 #:package Spectre.Console@0.57.2
 
@@ -35,15 +35,16 @@ using Spectre.Console;
 using static Dotfiles.Helpers.HttpHelper;
 using static Helper;
 
-ConsoleApp.Create().Run(args);
-return 0;
+CliEnum.Register(TimesheetPeriod.GetValues(), x => x.ToStringFast(true));
+var app = ConsoleApp.Create();
+app.Add<Commands>();
+app.Run(args);
 
 internal static class Const {
     public const int MaxParallelism = 5;
     public const int PageSize = 1000;
 }
 
-[RegisterCommands]
 internal sealed class Commands {
     /// <summary>
     ///     Bulk add time entries from a JSON file.
@@ -191,14 +192,13 @@ internal sealed class Commands {
     /// <param name="cancellationToken"></param>
     [Command("timesheet")]
     public async Task<int> Timesheet(
-        [Argument] string period = "this-week",
+        [Argument, EnumParser<TimesheetPeriod>] TimesheetPeriod period = TimesheetPeriod.ThisWeek,
         [HideDefaultValue] string? apiKey = null,
         [HideDefaultValue] string? apiUrl = null,
         [HideDefaultValue] string? reportUrl = null,
         CancellationToken cancellationToken = default) {
-        var validationResult = ValidateAndGetPeriod();
-        if (validationResult is not Result<ValidationCodes>.HasValue<TimesheetPeriod> { Value: var timePeriod }) {
-            AnsiConsole.MarkupLine($"[red]ERROR[/]: {validationResult.Error.ToStringFast(true)}");
+        if (ValidateSettings() is Result<ValidationCodes>.Failure { Error: var error }) {
+            AnsiConsole.MarkupLine($"[red]ERROR[/]: {error.ToStringFast(true)}");
             return 1;
         }
 
@@ -223,7 +223,7 @@ internal sealed class Commands {
             return 0;
         }
 
-        var isMonthly = timePeriod is TimesheetPeriod.ThisMonth or TimesheetPeriod.LastMonth;
+        var isMonthly = period is TimesheetPeriod.ThisMonth or TimesheetPeriod.LastMonth;
         var today = DateOnly.FromDateTime(DateTime.Now);
         var table = new Table().Border(TableBorder.Simple)
             .Title($"Timesheet {timesheet.Start:ddd, d MMM yyyy} - {timesheet.End:ddd, d MMM yyyy}",
@@ -265,11 +265,7 @@ internal sealed class Commands {
         AnsiConsole.Write(table);
         return 0;
 
-        Result<ValidationCodes>.WithValue<TimesheetPeriod> ValidateAndGetPeriod() {
-            // match against description, so this_week is treated as this-week
-            if (!TimesheetPeriod.TryParse(period.Replace('_', '-'), out var parsedPeriod, true, true))
-                return ValidationCodes.InvalidPeriod;
-
+        Result<ValidationCodes> ValidateSettings() {
             apiKey ??= Environment.GetEnvironmentVariable("CLOCKIFY_API_KEY");
             if (string.IsNullOrEmpty(apiKey)) return ValidationCodes.ApiKeyUnset;
 
@@ -277,7 +273,9 @@ internal sealed class Commands {
             if (string.IsNullOrEmpty(apiUrl)) return ValidationCodes.ApiUrlUnset;
 
             reportUrl ??= Environment.GetEnvironmentVariable("CLOCKIFY_REPORT_URL") ?? BuildReportUrl(apiUrl);
-            return string.IsNullOrEmpty(reportUrl) ? ValidationCodes.ReportUrlUnset : parsedPeriod;
+            if (string.IsNullOrEmpty(reportUrl)) return ValidationCodes.ReportUrlUnset;
+
+            return Result<ValidationCodes>.Ok();
         }
 
         async Task<Result<GetInfoCodes>.WithValue<Timesheet>> GetInformation(StatusContext ctx) {
@@ -288,7 +286,7 @@ internal sealed class Commands {
 
             ctx.Status("Getting workspace and time entry report");
             WorkspaceId = userInfo.ActiveWorkspace;
-            var (start, end) = GetDateRange(timePeriod, DateOnly.FromDateTime(DateTime.Now),
+            var (start, end) = GetDateRange(period, DateOnly.FromDateTime(DateTime.Now),
                 userInfo.Settings.WeekStart);
             var workspaceTask = client.GetWorkspace();
             var reportTask = reportClient.GetDetailedReport(
@@ -548,8 +546,5 @@ enum ValidationCodes {
     ApiUrlUnset,
 
     [Description("Clockify report API URL is not set")]
-    ReportUrlUnset,
-
-    [Description("Period must be one of: today, yesterday, this-week, last-week, this-month, last-month")]
-    InvalidPeriod
+    ReportUrlUnset
 }

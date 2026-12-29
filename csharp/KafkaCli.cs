@@ -1,16 +1,16 @@
 #!/usr/bin/env dotnet --
 
 #:property AssemblyName=dotkafka
-#:property Version=0.1.1
+#:property Version=0.2.0
 #:property PackageId=FM.Dotkafka
 #:property Description="Kafka and Schema Registry toolkit: produce messages and manage topics."
 #:property PackageTags=dotnet-tool;cli;kafka;schema-registry;avro
 #:property TrimmerRootDescriptor=KafkaCliTrimmerRoots.xml
 #:property TrimMode=partial
 
+#:include ./helpers/CliHelper.cs
 #:include ./helpers/KafkaHelper.cs
 
-#:package ConsoleAppFramework@*
 #:package PrettyConsole@*
 #:package Spectre.Console@0.57
 
@@ -27,10 +27,10 @@ using CC = System.ConsoleColor;
 using Markup = Spectre.Console.Markup;
 using Result = Dotfiles.Models.Result<Dotfiles.Helpers.KafkaError>;
 
-ConsoleApp.Create().Run(args);
-return 0;
+var app = ConsoleApp.Create();
+app.Add<Commands>();
+app.Run(args);
 
-[RegisterCommands]
 sealed class Commands {
     /// <summary>
     /// Produce a message to a Kafka topic
@@ -251,10 +251,9 @@ sealed class Commands {
                     Console.WriteLineInterpolated($"    {CC.Yellow}⚠{CC.Default} Topic already exists");
                     skippedTopics.Add(spec.Topic);
                     break;
-                case Result.Failure { Error.Code: Codes.Unknown, Error.Message: var errorDetail }
-                    when !string.IsNullOrEmpty(errorDetail):
+                case Result.Failure { Error: var failure }:
                     Console.WriteLineInterpolated(
-                        $"    {CC.Red}✗{CC.Default} Failed to create topic: {spec.Topic}, {CC.Red}{errorDetail}{CC.Default}");
+                        $"    {CC.Red}✗{CC.Default} Failed to create topic: {spec.Topic}, {CC.Red}{GetDetail(failure)}{CC.Default}");
                     failedTopics.Add(spec.Topic);
                     continue;
             }
@@ -270,7 +269,8 @@ sealed class Commands {
                 case Result.Failure { Error.Code: Codes.NotFound }:
                     var schemaPath = Path.Combine(schemaDir!, spec.ValueSchema);
                     Console.WriteLineInterpolated(
-                        $"    {CC.Yellow}⚠{CC.Default} Schema file not found: {CC.Cyan}{schemaPath}{CC.Default}");
+                        $"    {CC.Red}✗{CC.Default} Schema file not found: {CC.Cyan}{schemaPath}{CC.Default}");
+                    failedRegisterSchemas.Add(spec.Topic);
                     break;
                 default:
                     Console.WriteLineInterpolated(
@@ -296,6 +296,8 @@ sealed class Commands {
             Console.WriteLineInterpolated(
                 $"{CC.Red}✗{CC.Default} Schemas failed to register: {string.Join(", ", failedRegisterSchemas)}");
         }
+
+        if (failedTopics.Count > 0 || failedRegisterSchemas.Count > 0) return 1;
 
         Console.WriteLine("🎉 Kafka initialization completed successfully!");
         return 0;
@@ -355,11 +357,10 @@ sealed class Commands {
             case Result.Failure { Error.Code: Codes.AlreadyExists }:
                 Console.WriteLineInterpolated($"    {CC.Yellow}⚠{CC.Default} Topic already exists");
                 break;
-            case Result.Failure { Error.Code: Codes.Unknown, Error.Message: var errorDetail }
-                when !string.IsNullOrEmpty(errorDetail):
+            case Result.Failure { Error: var failure }:
                 Console.WriteLineInterpolated(
-                    $"    {CC.Red}✗{CC.Default} Failed to create topic: {topic}, {CC.Red}{errorDetail}{CC.Default}");
-                break;
+                    $"    {CC.Red}✗{CC.Default} Failed to create topic: {topic}, {CC.Red}{GetDetail(failure)}{CC.Default}");
+                return 1;
         }
 
         if (!string.IsNullOrEmpty(schemaFile) && !string.IsNullOrEmpty(schemaDir)) {
@@ -374,12 +375,12 @@ sealed class Commands {
                     break;
                 case Result.Failure { Error.Code: Codes.NotFound }:
                     Console.WriteLineInterpolated(
-                        $"    {CC.Yellow}⚠{CC.Default} Schema file not found: {CC.Cyan}{schemaPath}{CC.Default}");
-                    break;
+                        $"    {CC.Red}✗{CC.Default} Schema file not found: {CC.Cyan}{schemaPath}{CC.Default}");
+                    return 1;
                 case Result.Failure:
                     Console.WriteLineInterpolated(
                         $"    {CC.Red}✗{CC.Default} Failed to register schema for {CC.Cyan}{subject}{CC.Default}");
-                    break;
+                    return 1;
             }
         }
 
@@ -436,6 +437,9 @@ partial class JsonOpt : JsonSerializerContext;
 internal readonly record struct ProduceResult(string Payload, int Partition, long Offset);
 
 file static class Helper {
+    public static string GetDetail(KafkaError error) =>
+        string.IsNullOrEmpty(error.Message) ? "Unknown error" : error.Message;
+
     public static void Silence(IProducer<string?, byte[]> _, LogMessage log) { }
 
     public static void WriteToConsole(IProducer<string?, byte[]> _, Error error) =>

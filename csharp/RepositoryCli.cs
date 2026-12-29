@@ -1,14 +1,14 @@
 #!/usr/bin/env dotnet --
 
 #:property AssemblyName=dotgit
-#:property Version=0.2.0
+#:property Version=0.3.0
 #:property PackageId=FM.Dotgit
 #:property Description="Git repository toolkit: clone and update many repositories at once."
 #:property PackageTags=dotnet-tool;cli;git;repository
 
+#:include ./helpers/CliHelper.cs
 #:include ./models/Result.cs
 
-#:package ConsoleAppFramework@*
 #:package LibGit2Sharp@*
 #:package PrettyConsole@*
 
@@ -21,9 +21,10 @@ using Git = LibGit2Sharp.Commands;
 using CC = System.ConsoleColor;
 using Result = Dotfiles.Models.Result<ErrorCodes>;
 
-ConsoleApp.Create().Run(args);
+var app = ConsoleApp.Create();
+app.Add<Commands>();
+app.Run(args);
 
-[RegisterCommands]
 sealed class Commands {
     /// <summary>
     /// Update all Git repositories found in the specified path

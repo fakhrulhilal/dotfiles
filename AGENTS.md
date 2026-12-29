@@ -145,12 +145,14 @@ These apply to every .NET project, including the tools in `csharp/`. For work un
     embedded aube, and already orders `node` first.
   - Give every CLI tool zsh and bash completion through `shell/configure/completion.sh` in its `postinstall`:
     - `completion.sh helm 'helm completion {shell}'` when the tool can print it (or `cat` a bundled `{file}`).
-    - `completion.sh dotgit --from-help 2` when it can't. `js/help-to-usage.ts` turns `--help` into a
-      [usage](https://usage.jdx.dev) spec. A depth above 1 also runs `<subcommand> --help`, so only use it when no
-      subcommand ignores `--help` and runs for real.
+    - `completion.sh dotgit --cli-schema` for the `csharp:` tools: it reads `dotgit cli-schema --format kdl`, a
+      [usage](https://usage.jdx.dev) spec.
+    - `completion.sh yuniql --from-help 2` when it can't. `js/help-to-usage.ts` turns `--help` into a usage spec. A
+      depth above 1 also runs `<subcommand> --help`, so only use it when no subcommand ignores `--help` and runs for
+      real.
     - Completion is optional: it must never fail or hold up an install, so never add `usage` or `bun` to `depends` for
-      it. The helper always exits 0 and queues `--from-help` jobs until both exist; the `[hooks]` `postinstall` in
-      `config.toml` finishes them.
+      it. The helper always exits 0 and queues `--from-help` and `--cli-schema` jobs until the tools they need exist;
+      the `[hooks]` `postinstall` in `config.toml` finishes them.
 ## C# file-based apps (`csharp/`)
 
 These are .NET 10 single-file apps with no `.csproj`. Project settings live in `#:` directives, and `#:include` needs SDK
@@ -193,15 +195,24 @@ mise install -f csharp:ClockifyCli            # rebuild an installed mise tool a
   #:property AssemblyName=clock#
   #:property EnumGenerator_EnumMetadataSource=DescriptionAttribute
 
+  #:include ./helpers/CliHelper.cs
   #:include ./helpers/HttpHelper.cs
   #:include ./models/Result.cs
 
-  #:package ConsoleAppFramework@5.7.13
   #:package NetEscapades.EnumGenerators@1.0.0-beta21*
   #:package Spectre.Console@0.57.2
   ```
 
-- Pin at least the major version of every package (`@5.7.13`, `@10`, `@1.0.0-beta21*`). Don't add new `@*` references.
+- CLIs include `helpers/CliHelper.cs`, which already references ConsoleAppFramework (don't add that `#:package` again),
+  and run with `var app = ConsoleApp.Create(); app.Add<Commands>(); app.Run(args);` or `RunAsync`. Don't use
+  `[RegisterCommands]`: its generator reports false duplicates in Rider after an edit in another file
+  ([#190](https://github.com/Cysharp/ConsoleAppFramework/issues/190)). The include adds the command `cli-schema`, which prints
+  all commands and options as JSON, or as a [usage](https://usage.jdx.dev/spec/) spec with `--format kdl`. Don't end the
+  script with `return 0;`: it hides the exit code of a failed command. Mark an enum option with `[EnumParser<TEnum>]`
+  and call `CliEnum.Register(TEnum.GetValues(), x => x.ToStringFast(true));` before `ConsoleApp.Create()`: it parses
+  the `[Description]` text, rejects numbers, and completes the values. Still name the values in the `<param>` text,
+  because `--help` shows only the type name.
+- Pin at least the major version of every package (`@0.57.2`, `@10`, `@1.0.0-beta21*`). Don't add new `@*` references.
 - Use modern C# already in use here: primary constructors, collection expressions, `required` members, records for DTOs,
   C# 14 `extension(HttpClient client) { ... }` blocks (`HttpHelper`), and the `field` keyword (`Result`).
 - Return errors as values with `Result<TError>`. Return an error-code enum or a value and let the implicit conversions

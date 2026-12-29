@@ -2,15 +2,16 @@
 # Completion is optional: always exits 0, so it never fails the mise install that calls it.
 #   completion.sh [--shell zsh|bash] <command> '<generator>'        {shell}: zsh|bash, {file}: _<command>|<command>.bash
 #   completion.sh [--shell zsh|bash] <command> --from-help [<depth>] depth > 1 also runs `<command> <subcommand> --help`
-#   completion.sh --queued                                           finish --from-help jobs that lacked usage or bun
+#   completion.sh [--shell zsh|bash] <command> --cli-schema          from `<command> cli-schema --format kdl` (csharp:*)
+#   completion.sh --queued                                           finish the jobs above that lacked usage or bun
 queue="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/completion"
 if [ "$1" = "--queued" ]; then
-  command -v bun >/dev/null && command -v usage >/dev/null || exit 0
+  command -v usage >/dev/null || exit 0
   for job in "$queue"/*; do
     [ -f "$job" ] || continue
-    read -r depth shells < "$job"
+    read -r generator depth shells < "$job"
     rm -f "$job"
-    sh "$0" --shell "$shells" "${job##*/}" --from-help "$depth"
+    sh "$0" --shell "$shells" "${job##*/}" "$generator" "$depth"
   done
   exit 0
 fi
@@ -24,7 +25,7 @@ command="$1"
 generator="$2"
 depth="${3:-1}"
 if [ -z "$command" ] || [ -z "$generator" ]; then
-  echo "Warning: usage: completion.sh [--shell zsh|bash] <command> <generator>|--from-help [<depth>]" >&2
+  echo "Warning: usage: completion.sh [--shell zsh|bash] <command> <generator>|--from-help [<depth>]|--cli-schema" >&2
   exit 0
 fi
 
@@ -53,18 +54,26 @@ ZSH
 work_dir="$(mktemp -d)" || exit 0
 trap 'rm -rf "$work_dir"' EXIT
 
-if [ "$generator" = "--from-help" ]; then
-  if ! command -v bun >/dev/null || ! command -v usage >/dev/null; then
-    mkdir -p "$queue" && echo "$depth $shells" > "$queue/$command"
+print_spec() {
+  case "$generator" in
+    --from-help) bun run "$DOT_HOME/js/help-to-usage.ts" "$command" "$depth" ;;
+    --cli-schema) "$command" cli-schema --format kdl ;;
+  esac
+}
+
+case "$generator" in --from-help | --cli-schema)
+  if ! command -v usage >/dev/null || { [ "$generator" = "--from-help" ] && ! command -v bun >/dev/null; }; then
+    mkdir -p "$queue" && echo "$generator $depth $shells" > "$queue/$command"
     exit 0
   fi
-  if ! bun run "$DOT_HOME/js/help-to-usage.ts" "$command" "$depth" > "$work_dir/spec.kdl"; then
-    echo "Warning: can't derive a usage spec from $command --help" >&2
+  if ! print_spec > "$work_dir/spec.kdl" </dev/null; then
+    echo "Warning: can't get a usage spec of $command with $generator" >&2
     exit 0
   fi
   generator="usage generate completion {shell} $command --file '$work_dir/spec.kdl'"
-  from_help=1
-fi
+  from_spec=1
+  ;;
+esac
 
 for shell in $shells; do
   case "$shell" in
@@ -83,7 +92,7 @@ for shell in $shells; do
     continue
   fi
 
-  if [ -n "$from_help" ]; then
+  if [ -n "$from_spec" ]; then
     use_shell_files "$shell" < "$script" > "$script.files"
     script="$script.files"
   fi

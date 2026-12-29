@@ -22,6 +22,22 @@ A minimum C# script should contain at least:
 
 It's highly suggested to lock at least major versions when using the NuGet package.
 
+For a CLI, include `helpers/CliHelper.cs`. It adds the command `cli-schema`, which prints all commands and options as
+JSON, or as a [usage](https://usage.jdx.dev/spec/) spec with `--format kdl` to generate shell completion. Nothing else
+is needed. The helper already references ConsoleAppFramework, so don't add that `#:package` again: duplicates break the
+build.
+
+Mark an enum option with `[EnumParser<TEnum>]` and register the enum before running the app, so its `[Description]` text
+is accepted (ignoring case, `-` and `_`) and completed. Name the values in the option's description too, because
+`--help` shows only the type name.
+
+```csharp
+CliEnum.Register(TimesheetPeriod.GetValues(), x => x.ToStringFast(true));
+var app = ConsoleApp.Create();
+app.Add<Commands>();
+app.Run(args);
+```
+
 <details>
     <summary>Sample</summary>
 
@@ -31,12 +47,18 @@ It's highly suggested to lock at least major versions when using the NuGet packa
 #:property ExperimentalFileBasedProgramEnableTransitiveDirectives=true
 #:property AssemblyName=myapp
 
+#:include ./helpers/CliHelper.cs
 #:include ./helpers/HttpHelper.cs
 #:include ./models/Result.cs
 
-#:package ConsoleAppFramework@5.7.13
 #:package NetEscapades.EnumGenerators@1.0.0-beta21*
 #:package Spectre.Console@0.57.2
+
+using ConsoleAppFramework;
+
+var app = ConsoleApp.Create();
+app.Add<Commands>();
+app.Run(args);
 ```
 </details>
 
@@ -123,5 +145,9 @@ mise use -g csharp@TheScriptCli # ignore .cs extension
 
 # to force rebuilding the latest version
 mise install --force csharp@TheScriptCli
+
+# generate shell auto completion
+eval "$(usage generate completion zsh dotclock --usage-cmd 'dotclock cli-schema --format kdl')"
+eval "$(usage generate completion bash dotclock --file <(dotclock cli-schema --format kdl))"
 ```
 </details>

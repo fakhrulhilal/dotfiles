@@ -101,4 +101,4 @@ The period is a positional argument and defaults to `this-week`:
 | `this-month` | The first to the last day of the current month                                     |
 | `last-month` | The first to the last day of the previous month                                    |
 
-Underscores work as well, so `this_week` is the same as `this-week`.
+Case, `-` and `_` are ignored, so `this_week` and `ThisWeek` are the same as `this-week`.

@@ -40,14 +40,14 @@ aspire = {
 
 "csharp:ClockifyCli" = {
     version = "latest",
-    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" dotclock --from-help 2''',
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" dotclock --cli-schema''',
 } # dotclock#
 "csharp:KafkaCli" = {
     version = "latest",
-    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" dotkafka --from-help 2''',
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" dotkafka --cli-schema''',
 } # dotkafka#
 "csharp:WebhookCli" = "latest" # dothook
 "csharp:RepositoryCli" = {
     version = "latest",
-    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" dotgit --from-help 2''',
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" dotgit --cli-schema''',
 } # dotgit
