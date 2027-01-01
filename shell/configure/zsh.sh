@@ -10,12 +10,14 @@ fi
 rc_file="$HOME/.zshrc"
 relink "$DOT_HOME/zsh/profile.zsh" "$HOME/.zprofile"
 relink "$DOT_HOME/zsh/rc.zsh" "$rc_file"
-cat >> "$HOME/.zshenv" <<EOF
+if ! grep -Fxq '# Added by dotfiles bootstrapper' "$HOME/.zshenv"; then
+    cat >> "$HOME/.zshenv" <<EOF
 
 # Added by dotfiles bootstrapper
 export DOT_HOME="$DOT_HOME"
 export ZSH_EXT="\$DOT_HOME/zsh"
 EOF
+fi
 
 if [[ ! -f "${XDG_DATA_HOME:-$HOME/.local/share}/zap/zap.zsh" ]]; then
     echo "⬇️  Installing zap-zsh..."
