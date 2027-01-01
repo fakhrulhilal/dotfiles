@@ -3,6 +3,7 @@
 [env]
 # gcloud prefers python3.14..3.12 from PATH (e.g. Homebrew's) over python3, so point it at mise's python
 CLOUDSDK_PYTHON = "python3"
+INSTABOX_NO_TELEMETRY = 1
 
 [shell_alias]
 ts = 'tailscale --socket="${TS_DIR:-/tmp/tailscale}/ts.sock"' # the userspace tailscaled started by ts_connect
@@ -61,3 +62,7 @@ ts = 'tailscale --socket="${TS_DIR:-/tmp/tailscale}/ts.sock"' # the userspace ta
     version = "latest",
     postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" resend 'resend completion {shell}'''',
 } # secret manager
+"npm:instabox" = {
+    version = "latest",
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" instabox 'instabox completion {shell}'''',
+}
