@@ -173,5 +173,6 @@ EOF
 . "$script_dir/functions.github.sh"
 . "$script_dir/functions.tailscale.sh"
 . "$script_dir/functions.net.sh"
+. "$script_dir/functions.security.sh"
 . "$script_dir/functions.macos.sh"
 unset script_dir
