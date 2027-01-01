@@ -75,42 +75,14 @@ redis = {
     version = "latest",
     postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" duckdb --from-help''',
 }
-# PostgreSQL client (psql, pg_dump, libpq) built from the official source, ported from Homebrew's postgresql@17.
-# macOS takes the libraries from Homebrew; Linux needs libssl-dev, libreadline-dev, liblz4-dev, libzstd-dev, pkg-config.
-"http:postgresql" = {
-    os = ["macos", "linux"],
+# PostgreSQL client (psql, pg_dump, pg_restore, etc)
+"postgres" = {
     version = "18",
-    url = "https://ftp.postgresql.org/pub/source/v{{ version }}/postgresql-{{ version }}.tar.bz2",
-    checksum_url = "https://ftp.postgresql.org/pub/source/v{{ version }}/postgresql-{{ version }}.tar.bz2.sha256",
-    version_list_url = "https://ftp.postgresql.org/pub/source/",
-    version_regex = 'href="v(\d+(?:\.\d+)+)/"',
-    version_expr = "sortVersions(versions)",
-    bin_path = "bin",
     postinstall = '''
-        set -e
-        src="$MISE_TOOL_INSTALL_PATH/postgresql-$MISE_TOOL_VERSION"
-        set --
-        if [ "$(uname)" = "Darwin" ]; then
-            for formula in openssl@3 readline lz4 zstd; do
-                prefix="$(brew --prefix --installed "$formula")"
-                export CPPFLAGS="-I$prefix/include $CPPFLAGS" LDFLAGS="-L$prefix/lib $LDFLAGS"
-                export PKG_CONFIG_PATH="$prefix/lib/pkgconfig:$PKG_CONFIG_PATH"
-            done
-            set -- "PG_SYSROOT=$(xcrun --show-sdk-path)"
-        fi
-        cd "$src"
-        ./configure --prefix="$MISE_TOOL_INSTALL_PATH" --without-icu --with-openssl --with-lz4 --with-zstd "$@"
-        jobs="-j$(getconf _NPROCESSORS_ONLN)"
-        # build the libraries shared by src/bin first, parallel submakes of them race each other
-        for dir in src/port src/common src/fe_utils; do
-            make -C "$dir" "$jobs"
+        for cmd in pg_dump pg_restore psql postgres; do
+            eval "$(sh "$DOT_HOME/shell/configure/completion.sh" $cmd --from-help)"
         done
-        for dir in src/include src/interfaces src/bin; do
-            make -C "$dir" "$jobs" install
-        done
-        cd "$MISE_TOOL_INSTALL_PATH"
-        rm -rf "$src"
-        '''
+    ''',
 }
 "github:pgplex/pgschema" = {
     version = "latest",

@@ -39,9 +39,9 @@ fd = {
     version = "latest",
     postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" rgx 'rgx --completions {shell}'''',
 } # regex helper
-"github:mrkatebzadeh/darya" = {
+"github:byron/dua-cli" = {
     version = "latest",
-    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" darya --from-help''',
+    postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" dua 'dua completions {shell}'''',
 } # disk usage analysis
 "github:YS-L/csvlens" = {
     version = "latest",

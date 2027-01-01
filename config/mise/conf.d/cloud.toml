@@ -35,7 +35,7 @@ ts = 'tailscale --socket="${TS_DIR:-/tmp/tailscale}/ts.sock"' # the userspace ta
 }
 "tailscale" = {
     os = ["linux"],
-    version = "latest",
+    version = "1.106.6",
     postinstall = '''sh "$DOT_HOME/shell/configure/completion.sh" tailscale 'tailscale completion {shell}'''',
 } # Official pre-built Tailscale CLI for linux
 "http:tailscale" = {

@@ -32,7 +32,7 @@ EOF
         # libicu carries its version in the package name (libicu74 on 24.04, libicu78 on 26.04), so pick the newest
         icu=$(apt-cache search --names-only '^libicu[0-9]+$' | cut -d' ' -f1 | sort -V | tail -n 1)
         sudo apt install -y \
-            build-essential clang bash-completion \
+            build-essential clang bison bash-completion \
             libc6 libgcc-s1 libstdc++6 zlib1g zlib1g-dev libgssapi-krb5-2 \
             "$icu" libssl3t64 tzdata \
             unzip zstd \

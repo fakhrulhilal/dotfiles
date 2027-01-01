@@ -17,3 +17,5 @@ export OTEL_TRACES_EXPORTER=otlp
 export OTEL_EXPORTER_OTLP_PROTOCOL=grpc
 export OTEL_EXPORTER_OTLP_ENDPOINT=http://otlp.dev.local:4317
 #export OTEL_RESOURCE_ATTRIBUTES=openinference.project.name=claude-code
+
+[ "$(uname)" = Linux ] && [ -t 0 ] && export GPG_TTY="$(tty)"
